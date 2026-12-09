@@ -26,5 +26,5 @@ jobs:
           git add cities
           git diff --cached --quiet && exit 0
           git commit -m "Update prebuilt city data"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main   # two runs racing: the newer data wins
           git push
