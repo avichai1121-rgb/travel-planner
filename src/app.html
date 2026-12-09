@@ -83,9 +83,12 @@ h3{font-size:1.1rem;font-weight:700}
 .ticket-stub .big{font-size:3rem;font-weight:800;line-height:1}
 .ticket-stub::before,.ticket-stub::after{content:"";position:absolute;inset-inline-start:-11px;width:20px;height:20px;border-radius:50%;background:var(--tile)}
 .ticket-stub::before{top:-10px}.ticket-stub::after{bottom:-10px}
-@media (max-width:640px){.ticket{grid-template-columns:1fr}.ticket-stub{border-inline-start:0;border-top:2px dashed var(--rule)}.ticket-stub::before,.ticket-stub::after{display:none}.code{font-size:2rem}}
+@media (max-width:640px){.ticket{grid-template-columns:1fr}.ticket-main{padding:14px 16px;gap:10px}.ticket-stub{border-inline-start:0;border-top:2px dashed var(--rule);grid-auto-flow:column;justify-content:center;align-items:baseline;gap:8px;padding:8px 14px;min-width:0}.ticket-stub .big{font-size:1.6rem}.ticket-stub::before,.ticket-stub::after{display:none}.code{font-size:2rem}.stats{gap:4px 18px}}
+
 
 /* ============ Day bullets ============ */
+.tripbar{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}
+@media (max-width:640px){.tripbar{flex-wrap:nowrap;overflow-x:auto;margin:-8px -14px 14px;padding:2px 14px 6px;scrollbar-width:none}.tripbar::-webkit-scrollbar{display:none}.tripbar .btn{flex:none}}
 .lines{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
 @media (max-width:700px){.lines{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.lines li{scroll-snap-align:start;flex:none}}
 .bullet{--c:var(--l1);display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--rule);border-radius:var(--r-pill);padding:4px 14px 4px 4px;cursor:pointer;min-height:48px;font-weight:600}
@@ -142,6 +145,19 @@ h3{font-size:1.1rem;font-weight:700}
 .chip{font-size:.8rem;font-weight:600;border:1px solid var(--rule);border-radius:var(--r-pill);padding:1px 9px;color:var(--ink-2);background:var(--tile)}
 .chip.match{border-color:var(--ok);color:var(--ok)}
 .chip.gem{border-color:var(--warn);color:var(--warn)}
+.chip.must{background:var(--cab);border-color:var(--cab);color:var(--cab-ink)}
+.chip.warn{border-color:var(--danger);color:var(--danger);background:var(--surface)}
+.tip{border:2px solid var(--ink);border-radius:var(--r-m);padding:14px 16px;margin:0 0 16px;background:var(--surface);box-shadow:6px 6px 0 var(--cab)}
+.tip h3{font-size:1rem;margin:0 0 6px}.tip ol{margin:0 0 10px;padding-inline-start:20px;color:var(--ink-2)}
+.must-grid{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.must-item{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:var(--r-s);padding:6px 8px;cursor:pointer;background:var(--surface)}
+.must-item:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--tile)}
+.must-item input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.must-item img,.must-item .noimg{width:48px;height:48px;border-radius:4px;object-fit:cover;flex:none;background:var(--rule);display:grid;place-items:center;font-weight:800}
+.must-item small{display:block;color:var(--ink-2);font-size:.78rem}
+.hotel-res{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hotel-res .btn{width:100%;justify-content:flex-start;text-align:start;display:flex;flex-direction:column;align-items:flex-start;min-height:auto;padding:8px 12px}
+.hotel-res small{color:var(--ink-2);font-weight:400}
+.mk.hotel{width:34px;height:34px;border-radius:8px;background:var(--cab);border:3px solid var(--ink);display:grid;place-items:center;font-size:16px}
 .stop-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .stop-actions .btn{min-height:34px;padding:3px 11px;font-size:.85rem;border-width:1.5px}
 .hop{grid-column:3;font-size:.85rem;color:var(--ink-2);margin:-8px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -218,7 +234,59 @@ h3{font-size:1.1rem;font-weight:700}
 .choice input:checked+span{border-color:var(--ink);background:var(--tile);box-shadow:inset 0 0 0 1px var(--ink)}
 .choice input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
 .choice input:checked+span::after{content:"✓";position:absolute;top:8px;inset-inline-end:12px;font-weight:800}
-.wnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.day-title .wx{margin:4px 0 0;font-size:.92rem;color:var(--ink)}
+.wx-tip,.today-note{border:2px solid var(--ink);border-radius:var(--r-m);padding:10px 14px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.wx-tip p,.today-note{margin:0}.today-note{background:var(--cab);color:var(--cab-ink);border-color:var(--cab)}.today-note a{color:inherit;font-weight:800}
+.chip.sun{border-color:var(--ink);color:var(--ink)}
+.chip.next{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.stop.is-next .station{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+/* ===== motion: one reveal when the plan is built, and motion that answers what the person did.
+   prefers-reduced-motion turns all of it off (rule at the top of the sheet). ===== */
+@keyframes slideFromL{from{opacity:0;transform:translateX(-28px)}}
+@keyframes slideFromR{from{opacity:0;transform:translateX(28px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes printIn{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fly{from{left:94%;opacity:0}to{left:50%;opacity:1}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes railDraw{from{transform:scaleY(0)}}
+@keyframes drop{from{opacity:0;transform:translateY(-22px)}60%{transform:translateY(3px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--ink)) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.btn,.bullet,.fchip,.choice{transition:transform .12s ease,background-color .15s,border-color .15s}
+.btn:active,.bullet:active,.fchip:active{transform:scale(.96)}
+.panel.active{animation:fadeIn .22s ease-out}
+.reveal .ticket{animation:printIn .65s cubic-bezier(.2,.75,.2,1) both}
+.reveal .flightline::after{animation:fly 1s .25s cubic-bezier(.3,.6,.2,1) both}
+.reveal .tripbar{animation:rise .4s .35s both}
+.reveal .lines li{animation:pop .35s both;animation-delay:calc(.4s + var(--i,0)*70ms)}
+.reveal .day-card{animation:rise .45s .45s both}
+.stop .rail::before{transform-origin:top}
+.reveal .stop .rail::before{animation:railDraw .35s both;animation-delay:calc(.7s + var(--i,0)*70ms)}
+.reveal .stop .station{animation:pop .32s both;animation-delay:calc(.8s + var(--i,0)*70ms)}
+.reveal .stop .body{animation:rise .35s both;animation-delay:calc(.75s + var(--i,0)*70ms)}
+.day-card.enter-next{animation:slideFromL .3s cubic-bezier(.2,.7,.2,1)}
+.day-card.enter-prev{animation:slideFromR .3s cubic-bezier(.2,.7,.2,1)}
+.day-card.enter-next .station,.day-card.enter-prev .station{animation:pop .28s both;animation-delay:calc(.12s + var(--i,0)*40ms)}
+.wcard.slide-fwd{animation:slideFromL .28s cubic-bezier(.2,.7,.2,1)}
+.wcard.slide-back{animation:slideFromR .28s cubic-bezier(.2,.7,.2,1)}
+.mk.drop{animation:drop .45s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--i,0)*60ms)}
+.stop.is-next .station{animation:pulse 1.6s ease-out infinite}
+.tip,.wx-tip,.today-note{animation:rise .35s ease-out}
+.stop .thumb{animation:fadeIn .4s ease-out}
+/* loader: the data is collected along a subway line */
+.load-steps{gap:0}
+.load-steps li{position:relative;padding-inline-start:34px;min-height:36px;display:flex;align-items:center}
+.load-steps li>span:first-child{position:absolute;opacity:0;pointer-events:none}
+.load-steps li::before{content:"";position:absolute;inset-inline-start:4px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:4px solid var(--rule);background:var(--surface);z-index:1;box-sizing:border-box}
+.load-steps li::after{content:"";position:absolute;inset-inline-start:11px;top:50%;height:100%;width:4px;background:var(--rule)}
+.load-steps li:last-child::after{display:none}
+.load-steps li.ok::before{border-color:var(--l1);background:var(--l1)}
+.load-steps li.ok::after{background:var(--l1)}
+.load-steps li.now::before{border-color:var(--l1);--c:var(--l1);animation:pulse 1.2s ease-out infinite}
+.stepnav ol{display:flex;gap:6px;list-style:none;padding:0;margin:20px 0 12px;overflow-x:auto}
+.stepnav button{font:inherit;font-weight:700;font-size:.9rem;white-space:nowrap;min-height:40px;padding:6px 14px;border-radius:var(--r-pill);border:2px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer}
+.stepnav button[aria-current]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.wnav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:22px}
 .err{color:var(--danger);font-weight:700;min-height:1.6em;margin:10px 0 0}
 
 /* ============ City picker + loader ============ */
@@ -251,10 +319,16 @@ dialog::backdrop{background:rgba(15,21,27,.55)}
 .banner{background:var(--cab);color:var(--cab-ink);padding:12px 20px}
 .banner .in{max-width:1320px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);font-size:.85rem}
+footer .feedback{margin:0 0 8px;font-weight:700;font-size:.95rem}
 
 /* print */
+@media (max-width:640px){main{padding:14px}.day-card{padding:14px 12px 6px}.day-head .dot{width:40px;height:40px;font-size:1.2rem}.day-head h2{font-size:1.2rem}
+  .stop{grid-template-columns:42px 22px 1fr;gap:0 8px}.stop .t{font-size:.9rem}
+  .stop-actions{gap:5px}.stop-actions .btn{min-height:36px;padding:2px 10px;font-size:.8rem}
+  .day-tools .input{flex:1 1 100%;order:-1}.wnav .btn{padding:8px 14px}.mapjump{display:inline-flex!important}}
+.mapjump{display:none}
 @media print{
-  .sign,.tabs,.map-wrap,.day-tools,.stop-actions,.hop a,.lines,footer,.toast,.banner,#printHide{display:none!important}
+  .sign,.tabs,.map-wrap,.day-tools,.stop-actions,.hop a,.lines,footer,.toast,.banner,#printHide,.tripbar{display:none!important}
   body{background:#fff}.plan-grid{display:block}.day-card,.ticket{border:0}
   .panel{display:none!important}#p-plan{display:block!important}
   .print-all .day-card{break-inside:avoid;margin-bottom:20px}
@@ -289,6 +363,12 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
     <div id="wizard" class="wizard" hidden></div>
     <div id="planner" hidden>
       <div class="ticket" id="ticket"></div>
+      <div class="tripbar" id="tripBar" role="group" aria-label="פעולות על הטיול">
+        <button class="btn sm" id="editTrip"><span aria-hidden="true">✎</span> תאריכים, עיר והעדפות</button>
+        <button class="btn sm" data-open="must"><span aria-hidden="true">★</span> חובה לראות</button>
+        <button class="btn sm" data-open="hotel"><span aria-hidden="true">🏨</span> המלון שלי</button>
+        <button class="btn sm" id="shareBtn">שתף</button>
+      </div>
       <ul class="lines" id="lines" aria-label="בחירת יום"></ul>
       <div class="plan-grid">
         <div id="dayView"></div>
@@ -296,8 +376,6 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
           <div id="map" role="region" aria-label="מפה עם עצירות היום. כל העצירות מופיעות גם ברשימה."></div>
           <div class="map-legend" aria-hidden="true"><span><i style="border:3px solid var(--ink-2)"></i>אטרקציה</span><span><i style="border-radius:3px;border:3px solid var(--ink-2)"></i>אוכל</span><span><i style="background:var(--ink-2)"></i>בילוי בערב</span></div>
           <div class="row" style="margin-top:12px" id="printHide">
-            <button class="btn sm" id="editTrip">שנה העדפות</button>
-            <button class="btn sm" id="shareBtn">שתף</button>
             <button class="btn sm" id="icsBtn">הוסף ליומן</button>
             <button class="btn sm" id="printBtn">שמור כ-PDF</button>
           </div>
@@ -333,7 +411,7 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
     <div class="prep" id="prep"></div>
   </section>
 </main>
-<footer>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet. בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
+<footer><p class="feedback"><a href="https://github.com/avichai1121-rgb/travel-planner/issues/new?title=%D7%9E%D7%A9%D7%95%D7%91" target="_blank" rel="noopener">יש לך הערה או רעיון? ספר לנו<span class="sr-only"> (נפתח בחלון חדש)</span></a></p>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
@@ -447,15 +525,15 @@ function prepLinks(){const L=[];
 
 /* ================= WORLD: any city from open data (OpenStreetMap + Wikidata + Wikipedia) ================= */
 // NYC keeps its hand-checked data ("verified"). Every other city is built live from open data, cached on the device.
-const NYC_CITY={id:"nyc",name:"ניו יורק",en:"New York",country:"ארצות הברית",cc:"us",lat:40.742,lng:-73.985,verified:true,code:"NYC"};
+const NYC_CITY={id:"nyc",name:"ניו יורק",en:"New York",country:"ארצות הברית",cc:"us",lat:40.742,lng:-73.985,verified:true,code:"NYC",tz:"America/New_York"};
 const NYC_PLACES=PLACES,NYC_AREAS=AREAS;
 const PRESETS=[NYC_CITY,
-  {id:"p-paris",name:"פריז",en:"Paris",country:"צרפת",cc:"fr",lat:48.8566,lng:2.3522},
-  {id:"p-rome",name:"רומא",en:"Rome",country:"איטליה",cc:"it",lat:41.8933,lng:12.4829},
-  {id:"p-london",name:"לונדון",en:"London",country:"בריטניה",cc:"gb",lat:51.5074,lng:-0.1278},
-  {id:"p-barcelona",name:"ברצלונה",en:"Barcelona",country:"ספרד",cc:"es",lat:41.3874,lng:2.1686},
-  {id:"p-amsterdam",name:"אמסטרדם",en:"Amsterdam",country:"הולנד",cc:"nl",lat:52.3728,lng:4.8936},
-  {id:"p-tokyo",name:"טוקיו",en:"Tokyo",country:"יפן",cc:"jp",lat:35.6812,lng:139.7671}];
+  {id:"p-paris",tz:"Europe/Paris",name:"פריז",en:"Paris",country:"צרפת",cc:"fr",lat:48.8566,lng:2.3522},
+  {id:"p-rome",tz:"Europe/Rome",name:"רומא",en:"Rome",country:"איטליה",cc:"it",lat:41.8933,lng:12.4829},
+  {id:"p-london",tz:"Europe/London",name:"לונדון",en:"London",country:"בריטניה",cc:"gb",lat:51.5074,lng:-0.1278},
+  {id:"p-barcelona",tz:"Europe/Madrid",name:"ברצלונה",en:"Barcelona",country:"ספרד",cc:"es",lat:41.3874,lng:2.1686},
+  {id:"p-amsterdam",tz:"Europe/Amsterdam",name:"אמסטרדם",en:"Amsterdam",country:"הולנד",cc:"nl",lat:52.3728,lng:4.8936},
+  {id:"p-tokyo",tz:"Asia/Tokyo",name:"טוקיו",en:"Tokyo",country:"יפן",cc:"jp",lat:35.6812,lng:139.7671}];
 let CITY=NYC_CITY;
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -669,6 +747,21 @@ let S0=load()||fresh();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S0))}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduceMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---- phone back button: every screen layer we open adds one history entry ---- */
+const navStack=[];let navSkip=0;if("scrollRestoration" in history)history.scrollRestoration="manual";
+function pushLayer(n){navStack.push(n);history.pushState({tp:navStack.length},"")}
+function popLayers(k){if(k<=0)return;navStack.splice(-k);navSkip++;history.go(-k)}
+function popLayer(n){if(navStack[navStack.length-1]===n)popLayers(1)}
+function popWizLayers(){let k=0;for(let i=navStack.length-1;i>=0&&(navStack[i]==="wiz"||navStack[i]==="wstep");i--)k++;popLayers(k)}
+addEventListener("popstate",()=>{
+  if(navSkip){navSkip--;return}
+  const n=navStack.pop();
+  if(n==="dlg"){if(dlg.open){dlgByBack=true;dlg.close()}return}
+  if(n==="wstep"&&!$("#wizard").hidden&&wStep>0){readStep();wStep--;wDir="back";renderWizard(!!S0.prefs);focusWiz();return}
+  if(n==="wiz"&&!$("#wizard").hidden&&S0.prefs){closeWizard();return}
+  if(n==="tab"){selectTab(tabs[0],false,true);return}
+});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -700,51 +793,160 @@ function cands(kind,rainy){
   if(MEALS.includes(kind))return PLACES.filter(p=>foodOk(p,kind));
   return[];
 }
+// Opening hours: reads only simple OSM rules ("Mo-Fr 09:00-18:00; Tu off"). Anything more complex returns null,
+// so we never warn on a guess.
+const OH_DAYS=["Su","Mo","Tu","We","Th","Fr","Sa"],HE_DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"],ohCache={};
+function ohParse(src){
+  if(!src)return null;if(src in ohCache)return ohCache[src];let out=null;
+  try{const s=src.trim();
+    if(s==="24/7")out={week:Array.from({length:7},()=>[[0,1440]]),days:false};
+    else{const week=Array(7).fill(null);let hasDays=false,bad=false;
+      for(let rule of s.split(";")){rule=rule.trim();if(!rule)continue;
+        if(/PH|SH|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|week|\d{4}|easter|sunrise|sunset|\[|"|\+|\|\|/i.test(rule)){bad=true;break}
+        const m=rule.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)?\s*(.*)$/);
+        const rest=(m[2]||"").trim();if(!rest){bad=true;break}
+        let days=[0,1,2,3,4,5,6];
+        if(m[1]){hasDays=true;days=[];for(const seg of m[1].split(",")){const [a,b]=seg.split("-").map(x=>OH_DAYS.indexOf(x));if(b===undefined)days.push(a);else for(let k=a,n=0;n<8;k=(k+1)%7,n++){days.push(k);if(k===b)break}}}
+        let iv=[];
+        if(!/^(off|closed)$/i.test(rest))for(const t of rest.split(",")){const x=t.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);if(!x){bad=true;break}let a=+x[1]*60+ +x[2],b=+x[3]*60+ +x[4];if(b<=a)b+=1440;iv.push([a,b])}
+        if(bad)break;days.forEach(d=>week[d]=iv)}
+      if(!bad)out={week,days:hasDays}}
+  }catch(e){out=null}
+  return ohCache[src]=out}
+const dowOf=iso=>new Date(iso+"T12:00:00").getDay();
+// closed all day on that date (per OSM)? Unlisted days count as closed only when the rule names days explicitly.
+function closedDay(p,iso){const o=ohParse(p.hours);if(!o)return false;const iv=o.week[dowOf(iso)];return iv===null?o.days:iv.length===0}
+function hoursWarn(p,iso,start){const o=ohParse(p.hours);if(!o)return"";const dw=dowOf(iso);
+  if(closedDay(p,iso))return`לפי OSM סגור בימי ${HE_DAYS[dw]}`;
+  const iv=o.week[dw];if(!iv||!iv.length)return"";
+  if(iv.some(([a,b])=>start>=a&&start+20<=b))return"";
+  return`לפי OSM פתוח ביום הזה ${iv.map(([a,b])=>`${hm(a)}–${hm(b%1440)}`).join(", ")}`}
 const tasteBonus=p=>P().cuisines.includes(p.cuisine)?2:0;
 // open-data cities: how famous a place is (Wikipedia languages) is worth up to 3 km of detour. Hand-picked NYC places have no pop, so 0.
 const fame=p=>p.pop?Math.min(3,p.pop/25):0;
 function nearest(list,from,used,bonus=()=>0){const l=list.filter(p=>!used.has(p.id));if(!l.length)return null;l.sort((a,b)=>(km(from,a)-bonus(a))-(km(from,b)-bonus(b)));return l[0]}
 function usedSet(exceptDay){const u=new Set();for(const[d,v]of Object.entries(S0.days))if(d!==exceptDay)v.slots.forEach(s=>u.add(s.id));return u}
 function centerOf(area,rainy){const l=cands("sight",rainy).filter(p=>p.area===area);const src=l.length?l:PLACES.filter(p=>p.area===area);return{lat:src.reduce((t,p)=>t+p.lat,0)/src.length,lng:src.reduce((t,p)=>t+p.lng,0)/src.length}}
-function planDay(area,rainy,used){
+const mustSet=()=>new Set(P().must||[]);
+function planDay(area,rainy,used,iso){
   const nS={relaxed:2,normal:3,intense:4}[P().pace];
-  const sights=cands("sight",rainy),c=centerOf(area,rainy),inA=p=>(p.area===area?2.2:0)+fame(p);
+  const must=mustSet(),open=p=>!iso||!closedDay(p,iso);
+  const mustP=[...must].map(byId).filter(p=>p&&p.type==="sight"&&(!rainy||p.indoor));
+  const sights=[...new Set([...cands("sight",rainy),...mustP])].filter(open),c=centerOf(area,rainy);
+  const inA=p=>(p.area===area?2.2+(must.has(p.id)?50:0):0)+fame(p); // must-sees of this area come first
   const near=(list,max)=>list.filter(p=>km(cur,p)<=max); // sunset and night plans stay in the same part of town
   const slots=[];let cur=c;const add=(kind,p)=>{if(p){slots.push({kind,id:p.id});used.add(p.id);cur=p}};
   // meals: if every matching restaurant is already used, allow a repeat from another day (never twice in the same day)
-  const meal=kind=>nearest(cands(kind),cur,used,tasteBonus)||nearest(cands(kind),cur,new Set(slots.map(x=>x.id)),tasteBonus);
+  const meal=kind=>{const l=cands(kind).filter(open);return nearest(l,cur,used,tasteBonus)||nearest(l,cur,new Set(slots.map(x=>x.id)),tasteBonus)};
   const first=nearest(sights,c,used,inA);
-  if(P().pace!=="relaxed"&&first){const bf=nearest(cands("breakfast"),first,used,tasteBonus);if(bf&&km(bf,first)<=2.5){slots.push({kind:"breakfast",id:bf.id});used.add(bf.id)}}
+  if(P().pace!=="relaxed"&&first){const bf=nearest(cands("breakfast").filter(open),first,used,tasteBonus);if(bf&&km(bf,first)<=2.5){slots.push({kind:"breakfast",id:bf.id});used.add(bf.id)}}
   const am=Math.ceil(nS/2);
   for(let k=0;k<am;k++)add("sight",nearest(sights,cur,used,inA));
   add("lunch",meal("lunch"));
   for(let k=0;k<nS-am;k++)add("sight",nearest(sights,cur,used,inA));
-  if(P().interests.includes("views"))add("sunset",nearest(near(cands("sunset",rainy),3.5),cur,used,fame));
+  if(P().interests.includes("views"))add("sunset",nearest(near(cands("sunset",rainy).filter(open),3.5),cur,used,fame));
   add("dinner",meal("dinner"));
-  if(P().interests.includes("nightlife"))add("evening",nearest(near(cands("evening"),4),cur,used));
+  if(P().interests.includes("nightlife"))add("evening",nearest(near(cands("evening").filter(open),4),cur,used));
   // keep the day realistic: drop sights that would start after 17:45 and night plans after 22:45
-  for(let guard=0;guard<10;guard++){const tl=timeline(slots);const bad=tl.findIndex(x=>(x.kind==="sight"&&x.start>17*60+45)||(x.kind==="evening"&&x.start>22*60+45)||(x.kind==="sunset"&&x.start>19*60+30));
-    if(bad<0)break;used.delete(slots[bad].id);slots.splice(bad,1)}
+  const sun=sunsetMin(iso),sunLate=sun!=null?sun-10:19*60+30;
+  for(let guard=0;guard<10;guard++){const tl=timeline(slots,iso);const bad=tl.findIndex(x=>(x.kind==="sight"&&x.start>17*60+45)||(x.kind==="evening"&&x.start>22*60+45)||(x.kind==="sunset"&&x.start>sunLate));
+    if(bad<0)break;
+    // early sunset (winter): give up the last ordinary afternoon sight before giving up the view
+    if(slots[bad].kind==="sunset"){const alt=slots.map((x,i)=>i).filter(i=>i<bad&&slots[i].kind==="sight"&&!must.has(slots[i].id)).pop();
+      if(alt!=null&&slots.filter(x=>x.kind==="sight").length>2){used.delete(slots[alt].id);slots.splice(alt,1);continue}}
+    // never drop a must-see while an ordinary sight can go instead
+    let drop=bad;if(must.has(slots[bad].id)){const alt=slots.findIndex(x=>x.kind==="sight"&&!must.has(x.id));if(alt>=0)drop=alt}
+    used.delete(slots[drop].id);slots.splice(drop,1)}
   return slots;
 }
-function buildAll(){
-  const days=dayList(),used=new Set(),usedAreas=new Set();S0.days={};
-  const sights=cands("sight");
+function buildAll(){S0.days={};const days=dayList();fillDays(days,new Set(),new Set());S0.cur=days[0];save()}
+function fillDays(days,used,usedAreas){
+  const sights=cands("sight"),must=mustSet();
   const left=a=>sights.filter(p=>p.area===a&&!used.has(p.id)).reduce((t,p)=>t+1+fame(p),0);
-  days.forEach(d=>{
-    const ranked=Object.keys(AREAS).filter(left).sort((x,y)=>left(y)-left(x));
-    const area=ranked.find(a=>!usedAreas.has(a))||ranked[0]||"mid";usedAreas.add(area);
-    S0.days[d]={area,rainy:false,slots:planDay(area,false,used)};
+  const mustLeft=a=>[...must].filter(id=>{const p=byId(id);return p&&p.area===a&&!used.has(id)}).length;
+  const keys=Object.keys(AREAS);
+  days.forEach((d,i)=>{
+    // areas with must-sees still to place go first, then the richest area not yet visited
+    const ranked=keys.filter(a=>left(a)||mustLeft(a)).sort((x,y)=>(mustLeft(y)-mustLeft(x))*1000+left(y)-left(x));
+    const area=ranked.find(a=>mustLeft(a))||ranked.find(a=>!usedAreas.has(a))||ranked[0]||keys[i%keys.length];usedAreas.add(area);
+    S0.days[d]={area,rainy:false,slots:planDay(area,false,used,d)};
   });
-  S0.cur=days[0];save();
 }
-function rebuildDay(d){const day=S0.days[d];day.slots=planDay(day.area,day.rainy,usedSet(d))}
-function timeline(slots){
-  let t=8*60+30,prev=null;
+function shiftDays(oldDays,prev){ // same trip, new dates: day N stays day N
+  const days=dayList(),nd={},notes={},moods={};
+  for(const k in prev.notes){const o=k.startsWith("j")?k.slice(1):k;if(!oldDays.includes(o))notes[k]=prev.notes[k]}
+  days.forEach((d,i)=>{const o=oldDays[i];if(!o)return;nd[d]=prev.days[o];
+    if(prev.notes[o]!=null)notes[d]=prev.notes[o];if(prev.notes["j"+o]!=null)notes["j"+d]=prev.notes["j"+o];if(prev.moods[o])moods[d]=prev.moods[o]});
+  S0.days=nd;S0.notes=notes;S0.moods=moods;
+  const extra=days.filter(d=>!nd[d]);
+  if(extra.length)fillDays(extra,usedSet(null),new Set(Object.values(nd).map(x=>x.area)));
+  const dropped=Math.max(0,oldDays.length-days.length);
+  S0.cur=days[0];save();
+  return extra.length?`התאריכים עודכנו. המסלול נשמר, ${extra.length===1?"ונוסף יום אחד":"ונוספו "+extra.length+" ימים"}`:dropped?`התאריכים עודכנו. ${dropped===1?"היום האחרון ירד":dropped+" הימים האחרונים ירדו"} מהמסלול`:"התאריכים עודכנו. המסלול נשמר כמו שהוא";
+}
+function rebuildDay(d){const day=S0.days[d];day.slots=planDay(day.area,day.rainy,usedSet(d),d)}
+const mustMissing=()=>{const inPlan=usedSet(null);return(P().must||[]).filter(id=>byId(id)&&!inPlan.has(id)).map(id=>byId(id).name)};
+/* ---- sunset: computed on the device (NOAA sunrise equation), shown in the city's own clock ---- */
+function cityTz(){return CITY.tz||PRESETS.find(c=>c.id===CITY.id)?.tz||(S0.tz||{})[CITY.id]||null}
+const sunCache={};
+function sunsetMin(iso){ // minutes after local midnight, or null when the city's time zone is still unknown
+  const tz=cityTz();if(!iso||!tz)return null;const key=CITY.id+iso;if(key in sunCache)return sunCache[key];
+  const rad=Math.PI/180,lat=CITY.lat,lng=CITY.lng;
+  const n=Math.ceil(new Date(iso+"T12:00:00Z")/864e5+2440587.5-2451545+0.0008),J=n-lng/360;
+  const M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+  const L=(M+C+282.9372)%360,Jt=2451545+J+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad);
+  const dec=Math.asin(Math.sin(L*rad)*Math.sin(23.4397*rad));
+  const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));
+  let out=null;
+  if(Math.abs(cw)<=1){const ms=(Jt+Math.acos(cw)/rad/360-2440587.5)*864e5;
+    try{const [h,m]=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(ms)).split(":").map(Number);out=h*60+m}catch(e){out=null}}
+  return sunCache[key]=out;
+}
+/* ---- weather per day: Open-Meteo, free and without a key; nothing about the person is sent ---- */
+const WX_ICON=c=>c==null?"":c<=1?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67||(c>=80&&c<=82)?"🌧️":c<=77||c===85||c===86?"🌨️":"⛈️";
+const WX_TEXT=c=>c==null?"":c<=1?"בהיר":c<=3?"מעונן חלקית":c<=48?"ערפל":c<=57?"טפטוף":c<=67||(c>=80&&c<=82)?"גשם":c<=77||c===85||c===86?"שלג":"סופות רעמים";
+function wxFor(d){const w=S0.wx;if(!w||w.city!==CITY.id)return null;return w.days[d]||null}
+async function loadWeather(force){
+  const days=dayList();if(!days.length||!CITY.lat)return;
+  const today=new Date();today.setHours(12,0,0,0);
+  const iso=x=>x.toISOString().slice(0,10),addD=(s,n)=>{const x=new Date(s+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return iso(x)};
+  const tIso=iso(today),last=days[days.length-1];if(last<tIso)return; // trip is over
+  const key=CITY.id+days[0]+last,w=S0.wx;
+  const fc=days[0]<=addD(tIso,15); // some of the trip is inside the 16-day forecast
+  const maxAge=fc?3*36e5:30*864e5;
+  if(!force&&w&&w.key===key&&w.fc===fc&&Date.now()-w.at<maxAge)return;
+  const base=`latitude=${CITY.lat.toFixed(3)}&longitude=${CITY.lng.toFixed(3)}&timezone=auto`;
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("wx "+r.status);return r.json()};
+  const out={};let tz=null;
+  try{
+    if(fc){const end=last<addD(tIso,15)?last:addD(tIso,15),start=days[0]<tIso?tIso:days[0];
+      const j=await get(`https://api.open-meteo.com/v1/forecast?${base}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&start_date=${start}&end_date=${end}`);
+      tz=j.timezone;j.daily.time.forEach((d,i)=>{out[d]={kind:"fc",code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_probability_max[i]}})}
+    const rest=days.filter(d=>!out[d]);
+    if(rest.length){ // further away than the forecast: what these dates looked like in the last 3 years
+      const yrs=[1,2,3],shift=(d,y)=>String(+d.slice(0,4)-y)+d.slice(4).replace("02-29","02-28");
+      const res=await Promise.all(yrs.map(y=>get(`https://archive-api.open-meteo.com/v1/archive?${base}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&start_date=${shift(rest[0],y)}&end_date=${shift(rest[rest.length-1],y)}`).catch(()=>null)));
+      const ok=res.filter(Boolean);if(!ok.length&&!Object.keys(out).length)throw new Error("wx archive");
+      tz=tz||ok[0]?.timezone;
+      rest.forEach(d=>{const v=ok.map((j,yi)=>{const i=j.daily.time.indexOf(shift(d,yrs[res.indexOf(j)]));return i<0?null:{hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],wet:(j.daily.precipitation_sum[i]||0)>=1,code:j.daily.weather_code[i]}}).filter(x=>x&&x.hi!=null);
+        if(!v.length)return;const avg=k=>v.reduce((t,x)=>t+x[k],0)/v.length,wet=v.filter(x=>x.wet).length;
+        out[d]={kind:"clim",hi:avg("hi"),lo:avg("lo"),wet,of:v.length,code:wet*2>v.length?61:avg("hi")<2&&wet?71:2}})}
+  }catch(e){return} // weather is a nice extra: when it fails the plan stays exactly as it is
+  if(tz){S0.tz=S0.tz||{};S0.tz[CITY.id]=tz}
+  S0.wx={city:CITY.id,key,fc,at:Date.now(),days:out};save();
+  if(!$("#planner").hidden){renderLines();renderDay()}
+}
+function wxLine(d){const w=wxFor(d);if(!w)return"";const t=`${Math.round(w.hi)}°/${Math.round(w.lo)}°`;
+  return w.kind==="fc"?`${WX_ICON(w.code)} ${t}, ${WX_TEXT(w.code)}${w.rain!=null?`, סיכוי לגשם ${w.rain}%`:""} <span class="muted">(תחזית)</span>`
+    :`${WX_ICON(w.code)} בדרך כלל ${t}${w.wet?`, גשם ב-${w.wet} מתוך ${w.of} השנים האחרונות`:", בלי גשם ב-"+w.of+" השנים האחרונות"} <span class="muted">(ממוצע, לא תחזית)</span>`}
+const wxWet=d=>{const w=wxFor(d);return!!w&&(w.kind==="fc"?(w.rain>=60||(w.code>=61&&w.code<=67)||w.code>=80):w.wet*3>=w.of*2)};
+function timeline(slots,iso){
+  let t=8*60+30,prev=P()?.hotel||null; // with a hotel, the day starts by leaving it at 08:30
+  let first=true;const sun=sunsetMin(iso),sunFloor=sun!=null?sun-35:18*60+45;
   return slots.map(s=>{const p=byId(s.id);if(!p)return null;let hop=null;
-    if(prev){const k=km(prev,p);hop={km:k,...travel(k)};t+=hop.min}
-    if(s.kind==="sight"&&!prev)t=Math.max(t,9*60+30);
-    const floor={lunch:12*60+30,sunset:18*60+45,dinner:19*60+45,evening:21*60+30}[s.kind];if(floor)t=Math.max(t,floor);
+    if(prev){const k=km(prev,p);hop={km:k,...travel(k),fromHotel:first};t+=hop.min}
+    if(s.kind==="sight"&&first)t=Math.max(t,9*60+30);first=false;
+    const floor={lunch:12*60+30,sunset:sunFloor,dinner:19*60+45,evening:21*60+30}[s.kind];if(floor)t=Math.max(t,floor);
     const r={...s,p,start:t,hop,prev};t+=p.dur;prev=p;return r}).filter(Boolean);
 }
 function scoreFood(p,from){
@@ -756,18 +958,20 @@ function scoreFood(p,from){
 
 /* ================= WIZARD ================= */
 let wStep=0,draft=null;
-const STEPS=4;
+const STEPS=4,STEP_NAMES=["עיר ותאריכים","מה מעניין","אוכל","קצב"];
 function openWizard(edit){
   draft=JSON.parse(JSON.stringify(S0.prefs||{start:"",end:"",interests:["landmarks","museums","nature","views","nightlife"],cuisines:[],pace:"normal",budget:"2",city:NYC_CITY,kosher:false}));
   if(!draft.city)draft.city=NYC_CITY;
   wStep=0;$("#planner").hidden=true;$("#wizard").hidden=false;renderWizard(edit);
+  if(edit&&S0.prefs){pushLayer("wiz");scrollTo({top:0,behavior:"instant"});focusWiz()}
 }
 function renderWizard(edit){
   const w=$("#wizard");
   const head=`<div class="hero"><h1>כל עיר,<br>יום אחרי יום.</h1>
     <p class="sub">ענו על ארבע שאלות קצרות, ותקבלו מסלול מלא: מה לראות בבוקר, איפה לאכול, מאיפה לראות את השקיעה ולאן ללכת בלילה. אחר כך משנים מה שרוצים.</p>
     <div class="hero-lines" aria-hidden="true">${LINE_COLORS.map((c,i)=>`<span style="background:var(${c})">${i+1}</span>`).join("")}</div></div>`;
-  const steps=`<ol class="steps" aria-label="שלב ${wStep+1} מתוך ${STEPS}">${Array.from({length:STEPS},(_,i)=>`<li class="${i<=wStep?"done":""}"></li>`).join("")}</ol>`;
+  const steps=edit&&S0.prefs?`<nav class="stepnav" aria-label="חלקי ההעדפות"><ol>${STEP_NAMES.map((n,i)=>`<li><button type="button" data-step="${i}" ${i===wStep?'aria-current="step"':""}>${n}</button></li>`).join("")}</ol></nav>`
+    :`<ol class="steps" aria-label="שלב ${wStep+1} מתוך ${STEPS}">${Array.from({length:STEPS},(_,i)=>`<li class="${i<=wStep?"done":""}"></li>`).join("")}</ol>`;
   let body="";
   if(wStep===0)body=`<h2 id="wh">לאן ומתי?</h2><p class="hint">כל עיר בעולם. ניו יורק נבדקה ידנית, ושאר הערים נבנות מנתונים פתוחים (OpenStreetMap וויקיפדיה).</p>
     <div class="field" style="margin-bottom:14px"><label for="wCity" id="wCityL">עיר</label>
@@ -786,13 +990,16 @@ function renderWizard(edit){
     <fieldset style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:700;margin-bottom:8px">קצב</legend><div class="choices">${[["relaxed","רגוע","2 מקומות ביום, בלי ארוחת בוקר"],["normal","מאוזן","3 מקומות ביום"],["intense","מקסימום","4 מקומות ביום"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wp" value="${k}" ${draft.pace===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>
     ${draft.city.verified?"":`<p class="small muted" style="margin:0">ב${esc(draft.city.name)} אין במאגר הפתוח מידע על מחירים, לכן אין כאן בחירת תקציב.</p>`}
     <fieldset style="border:0;padding:0;margin:0" ${draft.city.verified?"":"hidden"}><legend style="font-weight:700;margin-bottom:8px">תקציב לארוחה</legend><div class="choices">${[["1","$","זול"],["2","$$","בינוני"],["3","$$$","גבוה"],["4","$$$$","בלי הגבלה"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wb" value="${k}" ${draft.budget===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>`;
-  w.innerHTML=`${wStep===0&&!edit?head:""}${steps}<form class="wcard" id="wForm" aria-labelledby="wh" novalidate>${body}<p class="err" id="wErr" role="alert"></p>
+  w.innerHTML=`${wStep===0&&!edit?head:`<h1 class="sr-only">${edit&&S0.prefs?"עריכת הטיול":"תכנון טיול חדש"}</h1>`}${steps}<form class="wcard${wDir&&!reduceMotion()?" slide-"+wDir:""}" id="wForm" aria-labelledby="wh" novalidate>${body}<p class="err" id="wErr" role="alert"></p>
     <div class="wnav">${wStep>0?`<button type="button" class="btn" id="wBack">חזרה</button>`:(S0.prefs?`<button type="button" class="btn" id="wCancel">ביטול</button>`:"<span></span>")}
-    <button type="submit" class="btn ${wStep===STEPS-1?"cab":"ink"}">${wStep===STEPS-1?"בנה לי את המסלול":"המשך"}</button></div></form>`;
+    <span class="row" style="gap:8px">${edit&&S0.prefs&&wStep<STEPS-1?`<button type="button" class="btn cab" id="wSave">שמור שינויים</button>`:""}
+    <button type="submit" class="btn ${wStep===STEPS-1?"cab":"ink"}">${wStep===STEPS-1?(edit&&S0.prefs?"שמור שינויים":"בנה לי את המסלול"):edit&&S0.prefs?"הבא":"המשך"}</button></span></div></form>`;
   $("#wForm").onsubmit=e=>{e.preventDefault();wNext()};
-  $("#wBack")&&($("#wBack").onclick=()=>{readStep();wStep--;renderWizard(edit);focusWiz()});
-  $("#wCancel")&&($("#wCancel").onclick=()=>{$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()});
-  if(wStep===0)bindCombo();
+  $("#wBack")&&($("#wBack").onclick=()=>{readStep();popLayer("wstep");wStep--;wDir="back";renderWizard(edit);focusWiz()});
+  $("#wCancel")&&($("#wCancel").onclick=()=>{popWizLayers();closeWizard()});
+  $("#wSave")&&($("#wSave").onclick=()=>{readStep();if(stepInvalid())return;popWizLayers();wBuild()});
+  $$("[data-step]").forEach(b=>b.onclick=()=>{const to=+b.dataset.step;if(to===wStep)return;readStep();if(stepInvalid())return;wDir=to>wStep?"fwd":"back";wStep=to;renderWizard(edit);focusWiz()});
+  wDir=null;if(wStep===0)bindCombo();
 }
 function cityNote(c){return c.verified?"✓ עיר מאומתת: 72 מקומות שנבדקו ידנית, כולל מחירים משוערים.":`נבחר: ${c.full||c.name+(c.country?", "+c.country:"")}. הנתונים ייאספו מ-OpenStreetMap ומוויקיפדיה.`}
 function setCity(c){draft.city=c;$("#wCity").value=c.name;$("#wCityNote").textContent=cityNote(c);$$("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.preset===c.id));closeCombo()}
@@ -819,35 +1026,49 @@ function readStep(){
   if(wStep===2){draft.cuisines=$$('input[name=wc]:checked').map(i=>i.value);draft.kosher=!!$("#wKosher")?.checked}
   if(wStep===3){draft.pace=($('input[name=wp]:checked')||{}).value||"normal";draft.budget=($('input[name=wb]:checked')||{}).value||"2"}
 }
-async function wNext(){
-  readStep();const err=$("#wErr");err.textContent="";
+function closeWizard(){$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()}
+function stepInvalid(){ // shows the error and returns true when the current step can't be left
+  const err=$("#wErr");err.textContent="";const bad=(m,el)=>{err.textContent=m;el&&el.focus();return true};
   if(wStep===0){
-    if(draft.city._dirty){err.textContent="בחרו עיר מתוך הרשימה שנפתחת, או אחת מהערים המוכרות.";$("#wCity").focus();return}
-    if(!draft.start||!draft.end){err.textContent="בחרו גם יום נחיתה וגם יום חזרה.";($("#wStart").value?$("#wEnd"):$("#wStart")).focus();return}
-    if(draft.end<draft.start){err.textContent="יום החזרה צריך להיות אחרי יום הנחיתה.";$("#wEnd").focus();return}
-    const n=(new Date(draft.end)-new Date(draft.start))/864e5+1;if(n>21){err.textContent=`בחרתם ${n} ימים. אפשר לתכנן עד 21 ימים.`;$("#wEnd").focus();return}
+    if(draft.city._dirty)return bad("בחרו עיר מתוך הרשימה שנפתחת, או אחת מהערים המוכרות.",$("#wCity"));
+    if(!draft.start||!draft.end)return bad("בחרו גם יום נחיתה וגם יום חזרה.",$("#wStart").value?$("#wEnd"):$("#wStart"));
+    if(draft.end<draft.start)return bad("יום החזרה צריך להיות אחרי יום הנחיתה.",$("#wEnd"));
+    const n=(new Date(draft.end)-new Date(draft.start))/864e5+1;if(n>21)return bad(`בחרתם ${n} ימים. אפשר לתכנן עד 21 ימים.`,$("#wEnd"));
   }
-  if(wStep===1&&!draft.interests.length){err.textContent="בחרו לפחות דבר אחד שמעניין אתכם.";return}
-  if(wStep<STEPS-1){wStep++;renderWizard(true);focusWiz();return}
-  return wBuild();
+  if(wStep===1&&!draft.interests.length)return bad("בחרו לפחות דבר אחד שמעניין אתכם.",$('input[name=wi]'));
+  return false;
+}
+async function wNext(){
+  readStep();if(stepInvalid())return;
+  if(wStep<STEPS-1){wStep++;wDir="fwd";pushLayer("wstep");renderWizard(!!S0.prefs);focusWiz();return}
+  popWizLayers();return wBuild();
 }
 async function wBuild(){ // also the "try again" button on the loading screen, where the form is gone
   const city=draft.city;
   try{await loadCity(city)}catch(e){showLoader(city,0,cityError(e));$("#ldRetry").onclick=()=>wBuild();$("#ldBack").onclick=()=>{wStep=0;renderWizard(true);focusWiz()};$("#ldRetry").focus();return}
-  if(S0.prefs&&S0.prefs.city?.id!==city.id){S0.notes={};S0.moods={}}
-  S0.prefs=draft;buildAll();$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();renderExploreControls();
-  $("#ticket").scrollIntoView({behavior:"smooth"});toast(`המסלול מוכן: ${dayList().length} ימים`);
+  const prev=S0.prefs?JSON.parse(JSON.stringify({prefs:S0.prefs,days:S0.days,cur:S0.cur,notes:S0.notes,moods:S0.moods})):null;
+  if(prev&&prev.prefs.city?.id!==city.id){S0.notes={};S0.moods={};draft.must=[];draft.hotel=null}
+  // only the dates moved: keep the plan the person already shaped, day by day
+  const same=k=>JSON.stringify(prev.prefs[k]??null)===JSON.stringify(draft[k]??null);
+  const onlyDates=!!prev&&["city","interests","cuisines","pace","budget","kosher","must","hotel"].every(k=>k==="city"?prev.prefs.city?.id===city.id:same(k));
+  let msg;
+  if(onlyDates){const oldDays=Object.keys(prev.days).sort();S0.prefs=draft;msg=shiftDays(oldDays,prev)}
+  else{S0.prefs=draft;buildAll();msg=`המסלול מוכן: ${dayList().length} ימים`}
+  $("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();renderExploreControls();loadWeather();if(!onlyDates)revealPlan();
+  scrollTo({top:0,behavior:"instant"});
+  toast(msg,prev?async()=>{if(prev.prefs.city?.id!==CITY.id){try{await loadCity(prev.prefs.city,{quiet:true})}catch(e){toast("לא הצלחנו לחזור לעיר הקודמת");return}}
+    Object.assign(S0,prev);save();renderPlan();renderExploreControls();toast("השינוי בוטל")}:null);
   const h=$(".day-card h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 
 /* ================= PLAN VIEW ================= */
 function dayIndex(d){return dayList().indexOf(d)}
 function renderTicket(){
-  const days=dayList();const all=days.flatMap(d=>timeline(S0.days[d]?.slots||[]));
+  const days=dayList();const all=days.flatMap(d=>timeline(S0.days[d]?.slots||[],d));
   const walk=all.filter(s=>s.hop&&s.hop.mode==="walk").reduce((t,s)=>t+s.hop.km*1.3,0);
   const today=new Date();today.setHours(12,0,0,0);const until=Math.round((new Date(P().start+"T12:00:00")-today)/864e5);
   const stub=until>0?`<span class="big">${until}</span><span>ימים לטיסה</span>`:until>-days.length?`<span class="big">${-until+1}</span><span>יום ${-until+1} בטיול</span>`:`<span class="big">✓</span><span>הטיול הסתיים</span>`;
-  $("#ticket").innerHTML=`<div class="ticket-main">
+  $("#ticket").innerHTML=`<h1 class="sr-only">הטיול ל${esc(CITY.name)}</h1><div class="ticket-main">
     <div class="route"><div class="code">TLV<small>תל אביב</small></div><div class="flightline" aria-hidden="true"></div><div class="code" style="${CITY.code?"":"font-size:clamp(1.6rem,4.5vw,2.6rem)"}"><bdi>${esc(CITY.code||CITY.name)}</bdi><small>${esc(CITY.code?CITY.name:CITY.country||"")}</small></div></div>
     <div class="stats">
       <div class="stat"><b>${fmtShort(P().start)} עד ${fmtShort(P().end)}</b><span>תאריכים</span></div>
@@ -857,24 +1078,37 @@ function renderTicket(){
     </div></div>
     <div class="ticket-stub" aria-label="ספירה לאחור">${stub}</div>`;
 }
+function backHome(tl,c){const h=P().hotel;if(!h||!tl.length)return"";const last=tl[tl.length-1].p,k=km(last,h),tr=travel(k);
+  return`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div><div class="hop">🏨 חזרה למלון: ${tr.mode==="walk"?"הליכה":"רכבת או מונית"} של כ-${tr.min} דק' (${k.toFixed(1)} ק"מ) · <a href="${gmapsDir(last,h,tr.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל המלון, נפתח בחלון חדש</span></a></div></li>`}
+function tipCard(){if(S0.tipSeen)return"";
+  return`<aside class="tip" aria-labelledby="tipH"><h3 id="tipH">המסלול מוכן. שלושה דברים ששווה לעשות עכשיו</h3>
+    <ol><li><b>מה חובה לראות?</b> מסמנים, והמסלול נבנה סביב זה.</li><li><b>איפה המלון?</b> כל יום יתחיל ויסתיים שם, עם זמני הגעה.</li><li><b>לוחצים על שם של מקום</b> כדי לראות תמונה, שעות פתיחה וקישורים.</li></ol>
+    <div class="row"><button class="btn ink sm" data-open="must">★ חובה לראות</button><button class="btn sm" data-open="hotel">🏨 המלון שלי</button><button class="btn sm" id="tipDone">הבנתי</button></div></aside>`}
 function renderLines(){
-  $("#lines").innerHTML=dayList().map((d,i)=>`<li><button class="bullet" style="--c:var(${lineVar(i)})" aria-pressed="${d===S0.cur}" data-day="${d}">
-    <span class="dot" aria-hidden="true">${i+1}</span><span>יום ${i+1}${S0.days[d]?.rainy?' <span class="rain" aria-label="יום גשום">☔</span>':""}<span class="when">${fmtShort(d)} · ${esc(AREAS[S0.days[d]?.area]?.name||"")}</span></span></button></li>`).join("");
+  $("#lines").innerHTML=dayList().map((d,i)=>`<li style="--i:${i}"><button class="bullet" style="--c:var(${lineVar(i)})" aria-pressed="${d===S0.cur}" data-day="${d}">
+    <span class="dot" aria-hidden="true">${i+1}</span><span>יום ${i+1}${S0.days[d]?.rainy?' <span class="rain" aria-label="יום גשום">☔</span>':""}<span class="when">${fmtShort(d)} · ${esc(AREAS[S0.days[d]?.area]?.name||"")}${wxFor(d)?` <span aria-hidden="true">${WX_ICON(wxFor(d).code)}</span>`:""}</span></span></button></li>`).join("");
 }
 function renderDay(){
   const d=S0.cur,i=dayIndex(d),day=S0.days[d];if(!day){$("#dayView").innerHTML="";return}
-  const tl=timeline(day.slots),c=lineVar(i);
+  const tl=timeline(day.slots,d),c=lineVar(i);
+  // during the trip: today's next stop (by the clock on this phone)
+  const now=new Date(),todayIso=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const nowMin=now.getHours()*60+now.getMinutes(),nextJ=d===todayIso?tl.findIndex(x=>x.start+x.p.dur>nowMin):-1;
   const stops=tl.map((s,j)=>{
     const p=s.p,meal=MEALS.includes(s.kind);
     const chips=[];
     if(p.type==="food"){chips.push(`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)}</span>`:""}`);if(P().cuisines.includes(p.cuisine))chips.push(`<span class="chip match">מתאים לטעם שלך</span>`)}
+    if(mustSet().has(p.id))chips.unshift(`<span class="chip must">★ חובה לראות</span>`);
+    if(s.kind==="sunset"){const sm=sunsetMin(d);if(sm!=null)chips.unshift(`<span class="chip sun">השמש שוקעת ב-${String(Math.floor(sm/60)).padStart(2,"0")}:${String(sm%60).padStart(2,"0")}</span>`)}
+    if(j===nextJ)chips.unshift(`<span class="chip next">הבא בתור</span>`);
+    {const w=hoursWarn(p,d,s.start);if(w)chips.unshift(`<span class="chip warn"><span aria-hidden="true">⚠ </span>${w}</span>`)}
     if(p.famous)chips.push(`<span class="chip">מהמפורסמים בעיר</span>`);if(p.kosher)chips.push(`<span class="chip match">כשר לפי OSM</span>`);
     if(p.tags&&p.tags.includes("hidden"))chips.push(`<span class="chip gem">פנינה נסתרת</span>`);
     if(p.indoor&&p.type==="sight")chips.push(`<span class="chip">בפנים</span>`);
     chips.push(`<span class="chip">כ-${p.dur} דק'</span>`);
-    const hop=s.hop?`<div class="hop">${s.hop.mode==="walk"?"🚶 הליכה":"🚇 רכבת או מונית"} של כ-${s.hop.min} דק' (${s.hop.km.toFixed(1)} ק"מ) · <a href="${gmapsDir(s.prev,p,s.hop.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל ${esc(p.name)}, נפתח בחלון חדש</span></a></div>`:"";
+    const hop=s.hop?`<div class="hop">${s.hop.fromHotel?"🏨 מהמלון: ":""}${s.hop.mode==="walk"?"🚶 הליכה":"🚇 רכבת או מונית"} של כ-${s.hop.min} דק' (${s.hop.km.toFixed(1)} ק"מ) · <a href="${gmapsDir(s.prev,p,s.hop.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל ${esc(p.name)}, נפתח בחלון חדש</span></a></div>`:"";
     return `${hop?`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div>${hop}</li>`:""}
-    <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""}" style="--c:var(${c})" draggable="true" data-j="${j}" data-id="${p.id}">
+    <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""} ${j===nextJ?"is-next":""}" style="--c:var(${c});--i:${j}" draggable="true" data-j="${j}" data-id="${p.id}" id="stop-${j}">
       <div class="t">${hm(s.start)}</div><div class="rail"><span class="station" aria-hidden="true"></span></div>
       <div class="body${p.img?" has-img":""}">${p.img?`<img class="thumb" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="kind">${KIND[s.kind]}</div>
         <h3 class="name"><button data-detail="${p.id}" aria-label="פרטים על ${esc(p.name)}"><bdi>${esc(p.name)}</bdi></button></h3>
@@ -888,20 +1122,36 @@ function renderDay(){
         </div></div></li>`}).join("");
   $("#dayView").innerHTML=`<article class="day-card" aria-labelledby="dayH">
     <div class="day-head"><span class="dot" style="--c:var(${c})" aria-hidden="true">${i+1}</span>
-      <div class="day-title"><h2 id="dayH">יום ${i+1}, ${fmtLong(d)}</h2><p>${esc(AREAS[day.area].name)} · ${tl.length} עצירות${tl.length?`, מ-${hm(tl[0].start)} עד ${hm(tl[tl.length-1].start+tl[tl.length-1].p.dur)}`:""}</p></div></div>
+      <div class="day-title"><h2 id="dayH">יום ${i+1}, ${fmtLong(d)}</h2><p>${esc(AREAS[day.area].name)} · ${tl.length} עצירות${tl.length?`, מ-${hm(tl[0].start)} עד ${hm(tl[tl.length-1].start+tl[tl.length-1].p.dur)}`:""}</p>${wxFor(d)?`<p class="wx">${wxLine(d)}</p>`:""}</div></div>
     <div class="day-tools">
       <button class="btn sm toggle" id="rainBtn" aria-pressed="${day.rainy}">☔ יום גשום</button>
       <label class="sr-only" for="areaSel">שכונה ליום הזה</label>
       <select class="input" id="areaSel" style="width:auto;min-height:36px;padding:4px 10px">${Object.entries(AREAS).map(([k,a])=>`<option value="${k}" ${k===day.area?"selected":""}>${a.name}</option>`).join("")}</select>
       <button class="btn sm" id="regenBtn">🎲 בנה את היום מחדש</button>
+      <button class="btn sm mapjump" id="mapJump"><span aria-hidden="true">🗺</span> מפה</button>
     </div>
-    ${tl.length?`<ol class="strip" id="strip">${stops}</ol>`:`<div class="empty-state"><p><b>היום הזה עדיין ריק.</b></p><p>כל המקומות שמתאימים להעדפות שלך כבר נמצאים בימים אחרים. אפשר להוסיף תחומי עניין ב"שנה העדפות", לבחור מקומות ב"גלה מקומות", או לנסות לבנות את היום מחדש.</p><button class="btn ink" id="regen2">בנה את היום</button></div>`}
+    ${wxWet(d)&&!day.rainy?`<div class="wx-tip" role="note"><p>${wxFor(d).kind==="fc"?"צפוי גשם ביום הזה.":"בתאריך הזה ירד גשם ברוב השנים האחרונות."} אפשר לבנות אותו מחדש עם מקומות מקורים בלבד.</p><button class="btn sm" id="rainSuggest">☔ כן, בנה עם מקומות מקורים</button></div>`:""}
+    ${d===todayIso&&nextJ>=0?`<p class="today-note"><b>היום בטיול.</b> הבא בתור: <a href="#stop-${nextJ}">${esc(tl[nextJ].p.name)}</a> ב-${hm(tl[nextJ].start)}</p>`:""}
+    ${tipCard()}
+    ${tl.length?`<ol class="strip" id="strip">${stops}${backHome(tl,c)}</ol>`:`<div class="empty-state"><p><b>היום הזה עדיין ריק.</b></p><p>כל המקומות שמתאימים להעדפות שלך כבר נמצאים בימים אחרים. אפשר להוסיף תחומי עניין ב"שנה העדפות", לבחור מקומות ב"גלה מקומות", או לנסות לבנות את היום מחדש.</p><button class="btn ink" id="regen2">בנה את היום</button></div>`}
     <div class="day-notes"><label for="note" style="font-weight:700">הערות ליום הזה</label>
       <textarea class="input" id="note" rows="2" placeholder="למשל: להזמין שולחן ב-19:30">${esc(S0.notes[d]||"")}</textarea></div>
   </article>`;
+  if(dayDir&&!reduceMotion())$(".day-card").classList.add("enter-"+dayDir);dayDir=null;
   bindDrag();
 }
 function renderPlan(){if(!S0.prefs){openWizard(false);return}renderTicket();renderLines();renderDay();renderMap()}
+let dayDir=null,wDir=null,dropMarkers=false;
+function revealPlan(){ // the one orchestrated moment: the ticket prints, the line draws, the stations light up
+  if(reduceMotion())return;const pl=$("#planner");pl.classList.remove("reveal");void pl.offsetWidth;pl.classList.add("reveal");
+  setTimeout(()=>pl.classList.remove("reveal"),2600);
+  const big=$(".ticket-stub .big"),n=big&&+big.textContent;
+  if(n>1){const t0=performance.now(),dur=900;const step=t=>{const k=Math.min(1,(t-t0)/dur);big.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};big.textContent="0";requestAnimationFrame(step)}
+  const code=$(".route .code:last-child bdi");if(code&&code.textContent.length<=12){const fin=code.textContent,he=/[\u0590-\u05FF]/.test(fin);
+    const abc=he?"אבגדהוזחטיכלמנסעפצקרשת":"ABCDEFGHIJKLMNOPQRSTUVWXYZ";const t0=performance.now();
+    const flap=t=>{const k=(t-t0)/800;code.textContent=[...fin].map((ch,i)=>ch===" "||k>i/fin.length+.35?ch:abc[Math.floor(Math.random()*abc.length)]).join("");if(k<1.4)requestAnimationFrame(flap);else code.textContent=fin};requestAnimationFrame(flap)}
+  dropMarkers=true;renderMap();
+}
 
 /* ================= MAP ================= */
 let map=null,layer=null,markers={};
@@ -912,16 +1162,58 @@ function initMap(){
   layer=L.layerGroup().addTo(map);
 }
 function renderMap(){$("#map").setAttribute("aria-label",`מפת ${CITY.name} עם עצירות היום. כל העצירות מופיעות גם ברשימה.`);
-  if(!map)return;map.invalidateSize();layer.clearLayers();markers={};
-  const d=S0.cur,i=dayIndex(d),tl=timeline(S0.days[d]?.slots||[]),c=cssv(lineVar(i));
+  if(!map)return;map.invalidateSize();layer.clearLayers();markers={};setTimeout(()=>dropMarkers=false,0);
+  const d=S0.cur,i=dayIndex(d),tl=timeline(S0.days[d]?.slots||[],d),c=cssv(lineVar(i));
   if(!tl.length)return;
   L.polyline(tl.map(s=>[s.p.lat,s.p.lng]),{color:c,weight:7,opacity:.85,lineCap:"round"}).addTo(layer);
   tl.forEach((s,j)=>{
     const r=MEALS.includes(s.kind)?"6px":"50%",bg=s.kind==="evening"?c:"#fff",fg=s.kind==="evening"?"#fff":"#18212B";
-    markers[s.p.id]=L.marker([s.p.lat,s.p.lng],{title:`${j+1}. ${s.p.name}`,keyboard:false,icon:L.divIcon({className:"",html:`<div class="mk" style="--c:${c};border-radius:${r};background:${bg};color:${fg}">${j+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})})
+    markers[s.p.id]=L.marker([s.p.lat,s.p.lng],{title:`${j+1}. ${s.p.name}`,keyboard:false,icon:L.divIcon({className:"",html:`<div class="mk${dropMarkers&&!reduceMotion()?" drop":""}" style="--i:${j};--c:${c};border-radius:${r};background:${bg};color:${fg}">${j+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})})
       .bindPopup(`<strong>${hm(s.start)} · ${esc(s.p.name)}</strong><br>${KIND[s.kind]}`).on("click",()=>hl(s.p.id,true)).addTo(layer);
   });
-  map.fitBounds(L.latLngBounds(tl.map(s=>[s.p.lat,s.p.lng])).pad(.2),{animate:false});
+  const pts=tl.map(s=>[s.p.lat,s.p.lng]),h=P().hotel;
+  if(h){L.marker([h.lat,h.lng],{title:"המלון: "+h.name,keyboard:false,icon:L.divIcon({className:"",html:`<div class="mk hotel" aria-hidden="true">🏨</div>`,iconSize:[34,34],iconAnchor:[17,17]})}).bindPopup(`<strong>${esc(h.name)}</strong><br>המלון`).addTo(layer);pts.push([h.lat,h.lng])}
+  map.fitBounds(L.latLngBounds(pts).pad(.2),{animate:false});
+}
+/* ================= MUST-SEE & HOTEL ================= */
+function mustChoices(){
+  const sights=PLACES.filter(p=>p.type==="sight");
+  const top=CITY.verified?sights.filter(p=>!(p.tags||[]).includes("hidden")):sights.slice().sort((a,b)=>(b.pop||0)-(a.pop||0)).slice(0,24);
+  const must=mustSet();return[...sights.filter(p=>must.has(p.id)&&!top.includes(p)),...top]}
+function mustDialog(){
+  const must=mustSet(),list=mustChoices();
+  openDlg(`מה חובה לראות ב${CITY.name}?`,`<p class="muted" style="margin:0">מסמנים את מה שאסור לפספס. המסלול ייבנה מחדש כך שכל אלה ייכנסו, כל אחד ביום של השכונה שלו.${CITY.verified?"":" הרשימה מסודרת לפי כמה המקום מפורסם."}</p>
+    <form id="mustForm"><fieldset class="must-grid"><legend class="sr-only">מקומות</legend>${list.map(p=>`<label class="must-item">
+      <input type="checkbox" name="m" value="${esc(p.id)}" ${must.has(p.id)?"checked":""}>
+      ${p.img?`<img src="${esc(p.img.src)}" alt="" loading="lazy">`:`<span class="noimg" aria-hidden="true">${esc((p.name||"?").trim()[0])}</span>`}
+      <span><bdi>${esc(p.name)}</bdi><small>${esc(AREAS[p.area]?.name||"")}</small></span></label>`).join("")}</fieldset>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="small muted" id="mustCount" aria-live="polite"></span><button class="btn ink" type="submit">בנה מחדש עם המקומות שסימנתי</button></div></form>`);
+  const f=$("#mustForm"),cnt=()=>{const n=f.querySelectorAll("input:checked").length;$("#mustCount").textContent=n?`סומנו ${n} מקומות`:"לא סומן כלום"};cnt();f.addEventListener("change",cnt);
+  f.onsubmit=e=>{e.preventDefault();const before=snapshot();P().must=[...f.querySelectorAll("input:checked")].map(x=>x.value);
+    const cur=S0.cur;buildAll();if(S0.days[cur])S0.cur=cur;save();dlg.close();renderPlan();
+    const miss=mustMissing();undoable(miss.length?`לא היה מקום ל: ${miss.join(", ")}. אפשר להוסיף יום או לעבור לקצב מקסימום.`:`המסלול נבנה מחדש עם ${P().must.length} מקומות חובה`,before)};
+}
+function hotelDialog(){
+  const h=P().hotel;
+  openDlg("איפה המלון?",`<p class="muted" style="margin:0">כל יום יתחיל ביציאה מהמלון ב-08:30 ויסתיים בחזרה אליו, עם זמני הליכה או נסיעה.</p>
+    ${h?`<p style="margin:0"><b>המלון כרגע:</b> <bdi>${esc(h.name)}</bdi> <button class="btn sm" id="hotelClear" type="button">הסר</button></p>`:""}
+    <form id="hotelForm" class="row" role="search"><label class="sr-only" for="hotelQ">שם המלון או הכתובת</label>
+      <input class="input" id="hotelQ" style="flex:1;min-width:200px" placeholder="שם המלון או כתובת, באנגלית" autocomplete="off"><button class="btn ink" type="submit">חפש</button></form>
+    <p class="small muted" id="hotelMsg" aria-live="polite" style="margin:0"></p><ul class="hotel-res" id="hotelRes"></ul>`);
+  $("#hotelClear")?.addEventListener("click",()=>{P().hotel=null;save();dlg.close();renderPlan();toast("המלון הוסר")});
+  $("#hotelForm").onsubmit=async e=>{e.preventDefault();const q=$("#hotelQ").value.trim();if(q.length<2){$("#hotelMsg").textContent="כתבו לפחות שתי אותיות.";return}
+    $("#hotelMsg").textContent="מחפש…";$("#hotelRes").innerHTML="";
+    try{const wait=1100-(Date.now()-lastGeo);if(wait>0)await sleep(wait);lastGeo=Date.now();
+      const c=CITY,vb=[c.lng-.25,c.lat+.18,c.lng+.25,c.lat-.18].join(",");
+      const res=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=he,en&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`,{},1);
+      if(!res.length){$("#hotelMsg").textContent=`לא נמצא ב${CITY.name}. נסו את שם המלון באנגלית, או כתובת עם שם הרחוב.`;return}
+      $("#hotelMsg").textContent=`נמצאו ${res.length} תוצאות. בחרו אחת:`;
+      $("#hotelRes").innerHTML=res.map((r,i)=>`<li><button class="btn" data-h="${i}" type="button"><b><bdi>${esc(r.name||r.display_name.split(",")[0])}</bdi></b><small><bdi>${esc(r.display_name.split(",").slice(1,4).join(","))}</bdi></small></button></li>`).join("");
+      $("#hotelRes").onclick=ev=>{const b=ev.target.closest("[data-h]");if(!b)return;const r=res[+b.dataset.h];
+        P().hotel={name:r.name||r.display_name.split(",")[0],lat:+r.lat,lng:+r.lon};save();dlg.close();renderPlan();toast(`כל יום יתחיל ב${P().hotel.name}`)};
+      $("#hotelRes button")?.focus();
+    }catch(err){$("#hotelMsg").textContent="החיפוש לא זמין כרגע. נסו שוב בעוד רגע."}};
+  setTimeout(()=>$("#hotelQ").focus(),0);
 }
 function hl(id,scroll){
   $$(".stop.hl").forEach(e=>e.classList.remove("hl"));$$(".mk.on").forEach(e=>e.classList.remove("on"));
@@ -945,9 +1237,10 @@ function move(a,b){const before=snapshot();const sl=S0.days[S0.cur].slots;const 
 
 /* ================= DIALOGS ================= */
 const dlg=$("#dlg");let lastFocus=null;
-function openDlg(title,html){lastFocus=document.activeElement;$("#dlgTitle").textContent=title;$("#dlgBody").innerHTML=html;dlg.showModal();$("#dlgClose").focus()}
+let dlgByBack=false;
+function openDlg(title,html){lastFocus=document.activeElement;$("#dlgTitle").textContent=title;$("#dlgBody").innerHTML=html;if(!dlg.open){dlg.showModal();pushLayer("dlg")}$("#dlgClose").focus()}
 $("#dlgClose").onclick=()=>dlg.close();
-dlg.addEventListener("close",()=>{lastFocus&&lastFocus.focus&&lastFocus.focus()});
+dlg.addEventListener("close",()=>{if(!dlgByBack)popLayer("dlg");dlgByBack=false;lastFocus&&lastFocus.focus&&lastFocus.focus()});
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 function detail(id){
   const p=byId(id);const used=Object.entries(S0.days).find(([d,v])=>v.slots.some(s=>s.id===id));
@@ -977,21 +1270,27 @@ function decide(j){
 $("#dayView").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=S0.cur,day=S0.days[d],sl=day.slots;
   if(b.dataset.detail)return detail(b.dataset.detail);
+  if(b.dataset.open==="must")return mustDialog();
+  if(b.dataset.open==="hotel")return hotelDialog();
+  if(b.id==="tipDone"){S0.tipSeen=true;save();const n=$("#dayH");$(".tip")?.remove();n?.focus();return}
   if(b.dataset.decide)return decide(+b.dataset.decide);
   if(b.dataset.swap){const j=+b.dataset.swap,s=sl[j],before=snapshot();const used=usedSet(null);const tl=timeline(sl);const from=j>0?tl[j-1].p:byId(s.id);
-    const p=nearest(cands(s.kind,day.rainy),from,used,s.kind==="sight"?()=>0:tasteBonus);if(!p){toast("אין עוד חלופות שמתאימות להעדפות שלך");return}
+    const p=nearest(cands(s.kind,day.rainy).filter(x=>!closedDay(x,d)),from,used,s.kind==="sight"?()=>0:tasteBonus);if(!p){toast("אין עוד חלופות שמתאימות להעדפות שלך");return}
     sl[j]={kind:s.kind,id:p.id};save();renderPlan();undoable(`במקום ${byId(s.id).name}: ${p.name}`,before);$(`[data-swap="${j}"]`)?.focus();return}
   if(b.dataset.up){move(+b.dataset.up,+b.dataset.up-1);$(`[data-up="${+b.dataset.up-1}"]`)?.focus();return}
   if(b.dataset.down){move(+b.dataset.down,+b.dataset.down+1);$(`[data-down="${+b.dataset.down+1}"]`)?.focus();return}
   if(b.dataset.remove){const j=+b.dataset.remove,before=snapshot(),n=byId(sl[j].id).name;sl.splice(j,1);save();renderPlan();undoable(`${n} הוסר מהמסלול`,before);$("#dayH")?.focus();return}
+  if(b.id==="rainSuggest"){$("#rainBtn").click();return}
   if(b.id==="rainBtn"){const before=snapshot();day.rainy=!day.rainy;rebuildDay(d);save();renderPlan();undoable(day.rainy?"היום נבנה מחדש עם מקומות מקורים בלבד":"חזרנו גם למקומות בחוץ",before);$("#rainBtn").focus();return}
+  if(b.id==="mapJump"){$(".map-wrap").scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});setTimeout(()=>map&&map.invalidateSize(),300);return}
   if(b.id==="regenBtn"||b.id==="regen2"){const before=snapshot();rebuildDay(d);save();renderPlan();undoable("היום נבנה מחדש",before);$("#regenBtn")?.focus();return}
 });
+$("#tripBar").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;b.dataset.open==="must"?mustDialog():hotelDialog()});
 $("#dayView").addEventListener("change",e=>{if(e.target.id==="areaSel"){const before=snapshot(),a=e.target.value,day=S0.days[S0.cur];day.area=a;rebuildDay(S0.cur);save();renderPlan();
   const inArea=day.slots.filter(s=>byId(s.id).area===a&&byId(s.id).type==="sight").length;
   undoable(inArea?`היום עבר ל${AREAS[a].name}`:`רוב המקומות ב${AREAS[a].name} כבר נמצאים בימים אחרים, אז השלמנו מאזורים קרובים`,before);$("#areaSel").focus()}});
 $("#dayView").addEventListener("input",e=>{if(e.target.id==="note"){S0.notes[S0.cur]=e.target.value;save()}});
-$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;S0.cur=b.dataset.day;save();renderLines();renderDay();renderMap();$(`[data-day="${S0.cur}"]`).focus()});
+$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;if(b.dataset.day===S0.cur)return;dayDir=b.dataset.day>S0.cur?"next":"prev";dropMarkers=true;S0.cur=b.dataset.day;save();renderLines();renderDay();renderMap();$(`[data-day="${S0.cur}"]`).focus()});
 $("#editTrip").onclick=()=>openWizard(true);
 
 /* ================= SHARE / EXPORT ================= */
@@ -1000,7 +1299,7 @@ function shareUrl(){const data={p:S0.prefs,d:Object.fromEntries(Object.entries(S
 const KABBR=Object.fromEntries(Object.keys(KIND).map(k=>[k[0]+k.slice(1,3),k]));
 function parseShare(){const m=location.hash.match(/#trip=(.+)/);if(!m)return null;try{const data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
   const days={};for(const[k,[area,r,sl]]of Object.entries(data.d))days[k]={area,rainy:!!r,slots:sl.map(x=>{const[a,id]=x.split(":");return{kind:KABBR[a]||"custom",id}})};return{prefs:data.p,days}}catch(e){return null}}
-function shareText(){return "המסלול שלי לניו יורק ✈️\n"+dayList().map((d,i)=>`\nיום ${i+1}, ${fmtLong(d)} (${AREAS[S0.days[d].area].name})\n`+timeline(S0.days[d].slots).map(s=>`${hm(s.start)}  ${s.p.name}`).join("\n")).join("\n")}
+function shareText(){return "המסלול שלי לניו יורק ✈️\n"+dayList().map((d,i)=>`\nיום ${i+1}, ${fmtLong(d)} (${AREAS[S0.days[d].area].name})\n`+timeline(S0.days[d].slots,d).map(s=>`${hm(s.start)}  ${s.p.name}`).join("\n")).join("\n")}
 $("#shareBtn").onclick=()=>{
   openDlg("שיתוף המסלול",`<p style="margin:0">שלחו לחברים את המסלול כטקסט, או כקישור שפותח את אותו מסלול בדיוק.</p>
    <div class="row"><button class="btn ink" id="shText">העתק כטקסט</button><button class="btn" id="shLink">העתק קישור</button>${navigator.share?'<button class="btn cab" id="shNative">שתף…</button>':""}</div>
@@ -1015,7 +1314,7 @@ $("#icsBtn").onclick=()=>{
   const dt=(d,m)=>`${d.replace(/-/g,"")}T${pad(Math.floor(m/60)%24)}${pad(Math.round(m%60))}00`;
   const escI=s=>String(s).replace(/([,;\\])/g,"\\$1").replace(/\n/g,"\\n");
   let out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Travel Planner//NYC//HE","CALSCALE:GREGORIAN"];
-  dayList().forEach(d=>timeline(S0.days[d].slots).forEach((s,j)=>{out.push("BEGIN:VEVENT",`UID:${d}-${j}-${s.p.id}@travel-planner`,`DTSTAMP:${stamp}`,`DTSTART;TZID=America/New_York:${dt(d,s.start)}`,`DTEND;TZID=America/New_York:${dt(d,Math.min(s.start+s.p.dur,23*60+55))}`,`SUMMARY:${escI(KIND[s.kind]+": "+s.p.name)}`,`LOCATION:${escI(s.p.en+", New York")}`,`DESCRIPTION:${escI(s.p.desc)}`,"END:VEVENT")}));
+  dayList().forEach(d=>timeline(S0.days[d].slots,d).forEach((s,j)=>{out.push("BEGIN:VEVENT",`UID:${d}-${j}-${s.p.id}@travel-planner`,`DTSTAMP:${stamp}`,`DTSTART;TZID=America/New_York:${dt(d,s.start)}`,`DTEND;TZID=America/New_York:${dt(d,Math.min(s.start+s.p.dur,23*60+55))}`,`SUMMARY:${escI(KIND[s.kind]+": "+s.p.name)}`,`LOCATION:${escI(s.p.en+", New York")}`,`DESCRIPTION:${escI(s.p.desc)}`,"END:VEVENT")}));
   out.push("END:VCALENDAR");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/calendar"}));a.download="nyc-trip.ics";document.body.appendChild(a);a.click();a.remove();
   toast("הקובץ ירד. פתחו אותו כדי להוסיף את המסלול ליומן");
@@ -1086,7 +1385,9 @@ $("#prep").addEventListener("change",e=>{const k=e.target.dataset.check;if(k===u
 
 /* ================= TABS + THEME ================= */
 const tabs=$$(".tab");
-function selectTab(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).classList.toggle("active",on)});
+function selectTab(t,focus,fromBack){
+  if(!fromBack){const top=navStack[navStack.length-1];if(t!==tabs[0]&&top!=="tab")pushLayer("tab");else if(t===tabs[0]&&top==="tab")popLayer("tab")}
+  tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).classList.toggle("active",on)});
   if(focus)t.focus();const id=t.id;if(id==="t-explore")renderExplore();if(id==="t-journal")renderJournal();if(id==="t-prep")renderPrep();if(id==="t-plan"&&map)setTimeout(()=>map.invalidateSize(),0)}
 tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t);t.onkeydown=e=>{const n=e.key==="ArrowLeft"?1:e.key==="ArrowRight"?-1:0;if(n){e.preventDefault();selectTab(tabs[(i+n+tabs.length)%tabs.length],true)}if(e.key==="Home"){e.preventDefault();selectTab(tabs[0],true)}if(e.key==="End"){e.preventDefault();selectTab(tabs[tabs.length-1],true)}}});
 function applyTheme(){const dark=S0.theme?S0.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";$("#themeBtn").setAttribute("aria-pressed",dark);$("#themeBtn").textContent=dark?"מצב בהיר":"מצב כהה"}
@@ -1107,7 +1408,9 @@ applyTheme();
       S0.prefs={...shared.prefs,city:c};S0.days=shared.days;S0.cur=Object.keys(shared.days)[0];save();history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true;$("#wizard").hidden=true;$("#planner").hidden=false;renderExploreControls();renderPlan();toast("המסלול ששותף נטען")};
     $("#dismissShared").onclick=()=>{history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true}}
   if(bootErr){showLoader(c0,0,cityError(bootErr)+" המסלול שלך שמור ולא נמחק.");$("#ldRetry").onclick=()=>location.reload();$("#ldBack").onclick=()=>openWizard(true);$("#ldRetry").focus();return}
-  if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()}else openWizard(false);
+  if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];
+    {const n=new Date(),t=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;if(S0.days[t])S0.cur=t} // during the trip, open today
+    $("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();loadWeather()}else openWizard(false);
 
 })();
 </script>
