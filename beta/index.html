@@ -1132,7 +1132,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getJSON(url,opts={},tries=2){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,opts);if(r.ok)return await r.json();err=new Error("HTTP "+r.status)}catch(e){err=e}if(i<tries-1)await sleep(1500*(i+1))}throw err}
 // Public Overpass servers are often busy or down. Ask one; if it fails, ask the next at once; if it is only slow,
 // ask the next one too after 9 s. The first good answer wins and the others are cancelled.
-function overpass(q){
+// If every server said no (busy / rate limit), wait and go round again: 2 more rounds, 4 s and 10 s later.
+async function overpass(q){let err;for(const wait of [0,4000,10000]){if(wait)await sleep(wait);try{return await overpassRound(q)}catch(e){err=e}}throw err}
+function overpassRound(q){
   const body="data="+encodeURIComponent(q),headers={"Content-Type":"application/x-www-form-urlencoded"},ctl=[];
   return new Promise((resolve,reject)=>{let i=0,running=0,done=false,timer;const errs=[];
     const next=()=>{clearTimeout(timer);if(done)return;if(i>=OVERPASS.length){if(!running)reject(errs[0]||new Error("overpass"));return}
@@ -1151,6 +1153,7 @@ async function geocode(q){
   const places=res.filter(r=>r.class==="place"||r.class==="boundary"||["city","town","village","municipality"].includes(r.addresstype));
   return (places.length?places:res).slice(0,6).map(r=>{const cc=(r.address?.country_code||"").toLowerCase();const nm=r.name||r.display_name.split(",")[0];
     if(cc==="us"&&/new york|ניו יורק/i.test(nm))return NYC_CITY;
+    const pre=PRESETS.find(c=>c.cc===cc&&km(c,{lat:+r.lat,lng:+r.lon})<15&&[c.name,c.en].some(n=>n.toLowerCase()===nm.toLowerCase()));if(pre)return{...pre,full:r.display_name}; // same city, use the prebuilt data
     return{id:"osm-"+r.osm_type[0]+r.osm_id,name:nm,en:nm,full:r.display_name,country:r.address?.country||"",cc,lat:+r.lat,lng:+r.lon}});
 }
 const CUI_MAP=[[/pizza/,"pizza"],[/steak/,"steak"],[/burger/,"burger"],[/sushi|ramen|japanese|chinese|thai|vietnamese|korean|asian|indian|noodle|dim_sum|dumpling/,"asian"],[/seafood|fish/,"seafood"],[/vegan|vegetarian/,"veg"],[/lebanese|israeli|middle_eastern|turkish|greek|mediterranean|arab|persian|falafel|hummus/,"mideast"],[/mexican|taco|latin|peruvian/,"mexican"],[/italian|pasta/,"italian"],[/french|bistro|brasserie/,"french"],[/american|diner|bbq|barbecue/,"american"],[/kebab|sandwich|hot_dog|street|crepe|friture/,"street"],[/coffee|cake|ice_cream|dessert|pastry|bakery|donut|chocolate/,"dessert"],[/regional|local|traditional|spanish|portuguese|german|polish|georgian|austrian|czech|tapas|british|dutch/,"local"]];
@@ -1307,7 +1310,11 @@ function showLoader(city,cur,error){
 async function loadCity(city,{force=false,quiet=false}={}){
   if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();return true}
   let pack=force?null:await CityDB.get(city.id);
-  if(!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5){
+  if((!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5)&&PRESETS.some(c=>c.id===city.id)){
+    // preset cities are prebuilt twice a month on GitHub (cities/*.json): instant, and no busy servers
+    try{const r=await fetch((location.pathname.includes("/beta/")?"../":"")+"cities/"+city.id+".json",{cache:"no-cache"});
+      if(r.ok){const pre=await r.json();if(pre.v===CITY_V&&Date.now()-pre.at<45*864e5){pack=pre;await CityDB.put(pre)}}}catch(e){}}
+  if(!pack||pack.v!==CITY_V||Date.now()-pack.at>45*864e5){
     if(!quiet)showLoader(city,0);
     pack=await fetchCity(city,i=>{if(!quiet)showLoader(city,i)});
     await CityDB.put({...pack,id:city.id});
