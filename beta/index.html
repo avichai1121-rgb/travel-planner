@@ -1171,11 +1171,15 @@ async function extracts(lang,titles){const out={};
     for(const p of Object.values(j.query?.pages||{}))if(p.extract)out[back[p.title]||p.title]=p.extract.replace(/\s+/g," ").trim()}
   return out}
 const cut=(s,n)=>s.length>n?s.slice(0,s.lastIndexOf(" ",n)>n*.6?s.lastIndexOf(" ",n):n)+"…":s;
+// pts are sorted by fame. Seeds = the most famous places that are at least 1.6 km apart, so areas form around
+// what visitors come for (not around the city's edges). Centroids are weighted by fame too.
 function kmeans(pts,k){
-  let c=[pts[0]];while(c.length<k){let best=null,bd=-1;for(const p of pts){const d=Math.min(...c.map(x=>km(x,p)));if(d>bd){bd=d;best=p}}c.push(best)}
+  const w=p=>1+Math.min(4,(p.pop||0)/25);
+  let c=[];for(const p of pts){if(c.length>=k)break;if(c.every(x=>km(x,p)>=1.6))c.push(p)}
+  while(c.length<k){let best=null,bd=-1;for(const p of pts){const d=Math.min(...c.map(x=>km(x,p)));if(d>bd){bd=d;best=p}}c.push(best)}
   c=c.map(x=>({lat:x.lat,lng:x.lng}));
   for(let it=0;it<20;it++){const g=c.map(()=>[]);pts.forEach(p=>{let bi=0,bd=1e9;c.forEach((x,i)=>{const d=km(x,p);if(d<bd){bd=d;bi=i}});g[bi].push(p)});
-    c=c.map((x,i)=>g[i].length?{lat:g[i].reduce((t,p)=>t+p.lat,0)/g[i].length,lng:g[i].reduce((t,p)=>t+p.lng,0)/g[i].length}:x)}
+    c=c.map((x,i)=>{if(!g[i].length)return x;const W=g[i].reduce((t,p)=>t+w(p),0);return{lat:g[i].reduce((t,p)=>t+p.lat*w(p),0)/W,lng:g[i].reduce((t,p)=>t+p.lng*w(p),0)/W}})}
   return c}
 async function fetchCity(city,step){
   const{lat,lng}=city,dLat=6.5/111,dLng=6.5/(111*Math.cos(lat*Math.PI/180)),A="";
@@ -1226,7 +1230,8 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   for(const e of fd.elements||[]){const t=e.tags||{},p=pt(e);if(!p||fseen.has(e.type+e.id))continue;fseen.add(e.type+e.id);
     const area=nearestArea(p),a=t.amenity,c=(t.cuisine||"").toLowerCase();
     const kosher=/^(yes|only)$/.test(t["diet:kosher"]||""),vegan=/^(yes|only)$/.test(t["diet:vegan"]||"");
-    const q=(t.wikidata?5:0)+(t.website||t["contact:website"]?1:0)+(t.opening_hours?1:0)+(c?1:0)+(t["name:en"]?1:0)+(kosher?2:0);
+    const chain=!!(t.brand||t["brand:wikidata"]); // Starbucks and friends: well tagged in OSM, but not why people travel
+    const q=(t.wikidata&&!chain?5:0)+(t.website||t["contact:website"]?1:0)+(t.opening_hours?1:0)+(c?1:0)+(t["name:en"]?1:0)+(kosher?2:0)-(chain?6:0);
     let o;
     if(a==="bar"||a==="pub"||a==="theatre"){o={type:"evening",tags:["nightlife"],dur:a==="theatre"?150:90,kindLabel:a==="theatre"?"תיאטרון":a==="pub"?"פאב":"בר"}}
     else{let cu=a==="cafe"?"cafe":a==="fast_food"?"street":"local";for(const[re,k]of CUI_MAP)if(re.test(c)){cu=k;break}if(vegan&&cu==="local")cu="veg";
@@ -1240,7 +1245,7 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   step(4);
   return{city,areas,places:places.concat(food),at:Date.now(),v:CITY_V};
 }
-const CITY_V=2; // bump when fetchCity changes, so cached cities are rebuilt
+const CITY_V=3; // bump when fetchCity changes, so cached cities are rebuilt
 const CityDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-cities",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
   async get(id){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async put(o){try{const db=await this.open();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put(o);t.oncomplete=res;t.onerror=res})}catch(e){}}};
@@ -1698,6 +1703,8 @@ applyTheme();
 (async()=>{
   const c0=S0.prefs?.city||NYC_CITY;
   try{await loadCity(c0,{quiet:false})}catch(e){S0.prefs&&(S0.prefs.city=NYC_CITY);await loadCity(NYC_CITY);toast("לא הצלחנו לטעון את העיר השמורה. חזרנו לניו יורק")}
+  // the city's data was refreshed and the saved plan points at places that are gone: rebuild it
+  {const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.filter(id=>!byId(id)).length>ids.length*.3){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
   initMap();renderExploreControls();
   const shared=parseShare();
   if(shared){$("#shareBanner").hidden=false;
