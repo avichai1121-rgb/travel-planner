@@ -293,7 +293,7 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
       <div class="plan-grid">
         <div id="dayView"></div>
         <div class="map-wrap">
-          <div id="map" role="region" aria-label="מפת ניו יורק עם עצירות היום. כל העצירות מופיעות גם ברשימה."></div>
+          <div id="map" role="region" aria-label="מפה עם עצירות היום. כל העצירות מופיעות גם ברשימה."></div>
           <div class="map-legend" aria-hidden="true"><span><i style="border:3px solid var(--ink-2)"></i>אטרקציה</span><span><i style="border-radius:3px;border:3px solid var(--ink-2)"></i>אוכל</span><span><i style="background:var(--ink-2)"></i>בילוי בערב</span></div>
           <div class="row" style="margin-top:12px" id="printHide">
             <button class="btn sm" id="editTrip">שנה העדפות</button>
@@ -911,7 +911,7 @@ function initMap(){
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   layer=L.layerGroup().addTo(map);
 }
-function renderMap(){
+function renderMap(){$("#map").setAttribute("aria-label",`מפת ${CITY.name} עם עצירות היום. כל העצירות מופיעות גם ברשימה.`);
   if(!map)return;map.invalidateSize();layer.clearLayers();markers={};
   const d=S0.cur,i=dayIndex(d),tl=timeline(S0.days[d]?.slots||[]),c=cssv(lineVar(i));
   if(!tl.length)return;
