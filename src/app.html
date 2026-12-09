@@ -125,6 +125,13 @@ h3{font-size:1.1rem;font-weight:700}
 .stop.meal .station{border-radius:5px}
 .stop.evening .station{background:var(--c)}
 .stop .body{padding:4px 0 16px;min-width:0}
+.stop .body.has-img .thumb{float:inline-end;width:112px;height:112px;object-fit:cover;border-radius:var(--r-s);margin-inline-start:14px;margin-bottom:6px;background:var(--rule);border-bottom:4px solid var(--c)}
+.stop .body .stop-actions{clear:both}
+@media (max-width:560px){.stop .body.has-img .thumb{width:76px;height:76px}}
+.place .pimg{width:calc(100% + 32px);margin:-16px -16px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-m) var(--r-m) 0 0;background:var(--rule);display:block}
+.hero-img{margin:0}
+.hero-img img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-s);display:block;background:var(--rule)}
+.hero-img figcaption{font-size:.78rem;color:var(--ink-2);margin-top:4px}
 .stop .kind{font-size:.85rem;font-weight:700;color:var(--ink-2)}
 .stop .name{font-size:1.15rem;font-weight:800;margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .stop .name button{all:unset;cursor:pointer;border-bottom:2px solid transparent}
@@ -450,16 +457,22 @@ const PRESETS=[NYC_CITY,
   {id:"p-amsterdam",name:"אמסטרדם",en:"Amsterdam",country:"הולנד",cc:"nl",lat:52.3728,lng:4.8936},
   {id:"p-tokyo",name:"טוקיו",en:"Tokyo",country:"יפן",cc:"jp",lat:35.6812,lng:139.7671}];
 let CITY=NYC_CITY;
-const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getJSON(url,opts={},tries=2){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,opts);if(r.ok)return await r.json();err=new Error("HTTP "+r.status)}catch(e){err=e}if(i<tries-1)await sleep(1500*(i+1))}throw err}
-// Public Overpass servers are often slow. Ask the main one; if it has not answered in 8 s, ask the second one too and take the first answer.
-async function overpass(q){
-  const body="data="+encodeURIComponent(q),headers={"Content-Type":"application/x-www-form-urlencoded"},ctl=[];let done=false;
-  const ask=(ep,delay)=>new Promise((res,rej)=>setTimeout(async()=>{if(done)return rej(new Error("skip"));const c=new AbortController();ctl.push(c);
-    try{res(await getJSON(ep,{method:"POST",body,headers,signal:c.signal},2))}catch(e){rej(e)}},delay));
-  try{const r=await Promise.any(OVERPASS.map((ep,i)=>ask(ep,i*8000)));done=true;ctl.forEach(c=>c.abort());return r}
-  catch(e){done=true;throw(e.errors&&e.errors.find(x=>x.message!=="skip"))||e}
+// Public Overpass servers are often busy or down. Ask one; if it fails, ask the next at once; if it is only slow,
+// ask the next one too after 9 s. The first good answer wins and the others are cancelled.
+function overpass(q){
+  const body="data="+encodeURIComponent(q),headers={"Content-Type":"application/x-www-form-urlencoded"},ctl=[];
+  return new Promise((resolve,reject)=>{let i=0,running=0,done=false,timer;const errs=[];
+    const next=()=>{clearTimeout(timer);if(done)return;if(i>=OVERPASS.length){if(!running)reject(errs[0]||new Error("overpass"));return}
+      const c=new AbortController();ctl.push(c);running++;
+      fetch(OVERPASS[i++],{method:"POST",body,headers,signal:c.signal})
+        .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}) // an XML error page fails here too
+        .then(j=>{if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);if(done)return;done=true;clearTimeout(timer);ctl.forEach(x=>x.abort());resolve(j)})
+        .catch(e=>{running--;errs.push(e);next()});
+      timer=setTimeout(next,9000)};
+    next()});
 }
 let lastGeo=0;
 async function geocode(q){
@@ -500,6 +513,38 @@ async function extracts(lang,titles){const out={};
     const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);(j.query?.redirects||[]).forEach(n=>back[n.to]=back[n.from]||n.from);
     for(const p of Object.values(j.query?.pages||{}))if(p.extract)out[back[p.title]||p.title]=p.extract.replace(/\s+/g," ").trim()}
   return out}
+// Lead photo of each place's Wikipedia article (free licences only). check=true: the article must sit within 1.5 km of the place.
+async function wikiImages(lang,items,check){const out={};
+  for(let i=0;i<items.length;i+=50){const b=items.slice(i,i+50);let j;
+    try{j=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages${check?"|coordinates&colimit=max":""}&piprop=thumbnail|name&pithumbsize=640&pilicense=free&pilimit=50&titles=${encodeURIComponent(b.map(x=>x.title).join("|"))}`)}catch(e){continue}
+    const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);(j.query?.redirects||[]).forEach(n=>back[n.to]=back[n.from]||n.from);
+    for(const pg of Object.values(j.query?.pages||{})){if(!pg.thumbnail||!pg.pageimage)continue;const t=back[pg.title]||pg.title;
+      for(const it of b.filter(x=>x.title===t)){if(check){const co=pg.coordinates?.[0];if(!co||km(it,{lat:co.lat,lng:co.lon})>1.5)continue}
+        out[it.id]={src:pg.thumbnail.source,file:pg.pageimage}}}}
+  return out}
+const plain=h=>new DOMParser().parseFromString(h,"text/html").body.textContent.replace(/\s+/g," ").trim();
+// Who took the photo and under which licence (from Commons). A photo without a known credit is dropped.
+async function withCredits(imgs){const files=[...new Set(Object.values(imgs).map(x=>x.file))],cr={};
+  for(let i=0;i<files.length;i+=50){const b=files.slice(i,i+50);let j;
+    try{j=await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=${encodeURIComponent(b.map(x=>"File:"+x).join("|"))}`)}catch(e){continue}
+    const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);
+    for(const pg of Object.values(j.query?.pages||{})){const m=pg.imageinfo?.[0]?.extmetadata;if(!m)continue;
+      cr[(back[pg.title]||pg.title).replace(/^File:/,"")]={by:cut(plain(m.Artist?.value||"")||"לא צוין",60),lic:plain(m.LicenseShortName?.value||"")}}}
+  const out={};for(const[id,x]of Object.entries(imgs)){const c=cr[x.file];if(c&&c.lic)out[id]={src:x.src,by:c.by,lic:c.lic,page:"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(x.file)}}
+  return out}
+async function placePhotos(items){ // items: [{id,lat,lng,en,he}] from Wikidata titles
+  const en=await wikiImages("en",items.filter(x=>x.en).map(x=>({...x,title:x.en})));
+  const he=await wikiImages("he",items.filter(x=>!en[x.id]&&x.he).map(x=>({...x,title:x.he})));
+  return withCredits({...he,...en})}
+// NYC was checked by hand and has no Wikipedia titles: match by English name, and only keep an article that is really there
+async function addNycPhotos(){
+  let pack=await CityDB.get("img-nyc");
+  if(!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5){
+    try{const items=NYC_PLACES.map(p=>({id:p.id,lat:p.lat,lng:p.lng,title:p.en}));
+      pack={id:"img-nyc",v:CITY_V,at:Date.now(),imgs:await withCredits(await wikiImages("en",items,true))};await CityDB.put(pack)}catch(e){return}}
+  NYC_PLACES.forEach(p=>{if(pack.imgs[p.id])p.img=pack.imgs[p.id]});
+  try{if(CITY.verified&&S0.prefs&&!$("#planner").hidden&&S0.days[S0.cur]){const y=scrollY;renderDay();renderExplore();scrollTo(0,y)}}catch(e){}
+}
 const cut=(s,n)=>s.length>n?s.slice(0,s.lastIndexOf(" ",n)>n*.6?s.lastIndexOf(" ",n):n)+"…":s;
 // pts are sorted by fame. Seeds = the most famous places that are at least 1.6 km apart, so areas form around
 // what visitors come for (not around the city's edges). Centroids are weighted by fame too.
@@ -554,8 +599,10 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
     return{id:r.id,name,en:t["name:en"]||w?.en||t.name,lat:r.lat,lng:r.lng,area,type:"sight",tags,dur,indoor:r.cl.indoor,desc,lang,kindLabel:r.cl.kind,pop:r.pop,famous:r.score>=famousCut,
       wiki:w?.hew?`https://he.wikipedia.org/wiki/${encodeURIComponent(w.hew)}`:w?.enw?`https://en.wikipedia.org/wiki/${encodeURIComponent(w.enw)}`:null,hours:t.opening_hours||null,web:t.website||t["contact:website"]||null}});
   step(3);
+  try{const ph=await placePhotos(places.map(p=>{const w=keep.find(r=>r.id===p.id)?.w;return{id:p.id,lat:p.lat,lng:p.lng,en:w?.enw,he:w?.hew}}));places.forEach(p=>{if(ph[p.id])p.img=ph[p.id]})}catch(e){}
+  step(4);
   const fq=`[out:json][timeout:90];(${Object.values(areas).map(a=>`nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:850,${a.lat},${a.lng});nwr["amenity"~"^(bar|pub|theatre)$"]["name"](around:1100,${a.lat},${a.lng});`).join("\n")});out tags center qt;`;
-  let fd={elements:[]};try{fd=await overpass(fq)}catch(e){}
+  const fd=await overpass(fq);
   const byArea={};const fseen=new Set();
   for(const e of fd.elements||[]){const t=e.tags||{},p=pt(e);if(!p||fseen.has(e.type+e.id))continue;fseen.add(e.type+e.id);
     const area=nearestArea(p),a=t.amenity,c=(t.cuisine||"").toLowerCase();
@@ -572,14 +619,14 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
     const pickT=(fn,n)=>list.filter(fn).slice(0,n);
     const chosen=new Set([...pickT(x=>x.type==="food"&&x.meals.includes("dinner"),26),...pickT(x=>x.type==="food"&&x.meals.includes("breakfast"),8),...pickT(x=>x.type==="food"&&x.kosher,10),...pickT(x=>x.type==="evening",6)]);
     for(const x of chosen){x.desc=`${x.kindLabel}${x.type==="food"&&x.cuisine?` · ${CUISINES[x.cuisine]}`:""} באזור ${areas[x.area].name}.${x.kosher?" מסומן ככשר ב-OpenStreetMap, כדאי לוודא תעודה.":""}`;food.push(x)}}
-  step(4);
+  step(5);
   return{city,areas,places:places.concat(food),at:Date.now(),v:CITY_V};
 }
-const CITY_V=3; // bump when fetchCity changes, so cached cities are rebuilt
+const CITY_V=4; // bump when fetchCity changes, so cached cities are rebuilt
 const CityDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-cities",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
   async get(id){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async put(o){try{const db=await this.open();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put(o);t.oncomplete=res;t.onerror=res})}catch(e){}}};
-const LOAD_STEPS=["מוצא אטרקציות ומוזיאונים ב-OpenStreetMap","בודק כמה כל מקום מפורסם (Wikidata)","מביא תיאורים מוויקיפדיה","מחפש מסעדות, בתי קפה וברים בכל שכונה","מכין את המפה"];
+const LOAD_STEPS=["מוצא אטרקציות ומוזיאונים ב-OpenStreetMap","בודק כמה כל מקום מפורסם (Wikidata)","מביא תיאורים מוויקיפדיה","מביא תמונות מוויקימדיה","מחפש מסעדות, בתי קפה וברים בכל שכונה","מכין את המפה"];
 function showLoader(city,cur,error){
   $("#planner").hidden=true;const w=$("#wizard");w.hidden=false;
   w.innerHTML=`<div class="wcard loader" role="status" aria-live="polite"><h2>בונים את ${esc(city.name)}</h2>
@@ -588,7 +635,7 @@ function showLoader(city,cur,error){
    ${error?`<p class="err">${esc(error)}</p><div class="wnav"><button class="btn" id="ldBack">בחר עיר אחרת</button><button class="btn ink" id="ldRetry">נסה שוב</button></div>`:""}</div>`;
 }
 async function loadCity(city,{force=false,quiet=false}={}){
-  if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;return true}
+  if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();return true}
   let pack=force?null:await CityDB.get(city.id);
   if(!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5){
     if(!quiet)showLoader(city,0);
@@ -812,7 +859,7 @@ function renderDay(){
     return `${hop?`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div>${hop}</li>`:""}
     <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""}" style="--c:var(${c})" draggable="true" data-j="${j}" data-id="${p.id}">
       <div class="t">${hm(s.start)}</div><div class="rail"><span class="station" aria-hidden="true"></span></div>
-      <div class="body"><div class="kind">${KIND[s.kind]}</div>
+      <div class="body${p.img?" has-img":""}">${p.img?`<img class="thumb" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="kind">${KIND[s.kind]}</div>
         <h3 class="name"><button data-detail="${p.id}" aria-label="פרטים על ${esc(p.name)}"><bdi>${esc(p.name)}</bdi></button></h3>
         <p class="desc"${langAttr(p)}>${esc(p.desc)}</p><div class="chipset">${chips.join("")}</div>
         <div class="stop-actions">
@@ -887,7 +934,7 @@ dlg.addEventListener("close",()=>{lastFocus&&lastFocus.focus&&lastFocus.focus()}
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 function detail(id){
   const p=byId(id);const used=Object.entries(S0.days).find(([d,v])=>v.slots.some(s=>s.id===id));
-  openDlg(p.name,`<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0"${langAttr(p)}>${esc(p.desc)}</p>
+  openDlg(p.name,`${p.img?`<figure class="hero-img"><img src="${esc(p.img.src)}" alt="תמונה של ${esc(p.name)}"><figcaption>צילום: <bdi>${esc(p.img.by)}</bdi>, ${esc(p.img.lic)}, <a href="${esc(p.img.page)}" target="_blank" rel="noopener">Wikimedia Commons<span class="sr-only"> (נפתח בחלון חדש)</span></a></figcaption></figure>`:""}<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0"${langAttr(p)}>${esc(p.desc)}</p>
     ${p.hours?`<p style="margin:0"><b>שעות פתיחה לפי OpenStreetMap:</b> <span dir="ltr" lang="en">${esc(p.hours)}</span><br><span class="small muted">ייתכן שלא מעודכן. כדאי לבדוק לפני שמגיעים.</span></p>`:""}
     <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)} (הערכה)</span>`:""}${p.kosher?'<span class="chip match">כשר לפי OSM</span>':""}`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
     ${used?`<p style="margin:0"><b>במסלול:</b> יום ${dayIndex(used[0])+1}</p>`:""}
@@ -975,7 +1022,7 @@ function renderExplore(){
   const list=PLACES.filter(p=>(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
   $("#exCount").textContent=`${list.length} מקומות`;
   const days=dayList(),inPlan=usedSet(null);
-  $("#exGrid").innerHTML=list.map(p=>`<article class="place"><div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
+  $("#exGrid").innerHTML=list.map(p=>`<article class="place">${p.img?`<img class="pimg" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
     <h3><bdi>${esc(p.name)}</bdi></h3><p${langAttr(p)}>${esc(p.desc)}</p>
     <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)}</span>`:""}`:p.type==="evening"?`<span class="chip">בלילה</span>`:(p.tags||[]).slice(0,2).map(t=>`<span class="chip ${t==="hidden"?"gem":""}">${INTERESTS[t]}</span>`).join("")}${inPlan.has(p.id)?'<span class="chip match">כבר במסלול</span>':""}</div>
     ${days.length?`<div class="row"><label class="sr-only" for="ad-${p.id}">לאיזה יום להוסיף את ${esc(p.name)}</label><select class="input" id="ad-${p.id}" style="width:auto;min-height:36px;padding:4px 8px">${days.map((d,i)=>`<option value="${d}" ${d===S0.cur?"selected":""}>יום ${i+1}</option>`).join("")}</select><button class="btn sm ink" data-add="${p.id}">הוסף ליום</button></div>`:`<p class="small muted">בנו מסלול כדי להוסיף מקומות.</p>`}
@@ -1032,9 +1079,9 @@ $("#themeBtn").onclick=()=>{S0.theme=document.documentElement.dataset.theme==="d
 applyTheme();
 (async()=>{
   const c0=S0.prefs?.city||NYC_CITY;
-  try{await loadCity(c0,{quiet:false})}catch(e){S0.prefs&&(S0.prefs.city=NYC_CITY);await loadCity(NYC_CITY);toast("לא הצלחנו לטעון את העיר השמורה. חזרנו לניו יורק")}
+  let bootErr=null;try{await loadCity(c0,{quiet:false})}catch(e){bootErr=e;PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY}
   // the city's data was refreshed and the saved plan points at places that are gone: rebuild it
-  {const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.filter(id=>!byId(id)).length>ids.length*.3){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
+  if(!bootErr){const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.filter(id=>!byId(id)).length>ids.length*.3){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
   initMap();renderExploreControls();
   const shared=parseShare();
   if(shared){$("#shareBanner").hidden=false;
@@ -1042,7 +1089,9 @@ applyTheme();
       for(const d of Object.values(shared.days))d.slots=d.slots.filter(s=>byId(s.id));
       S0.prefs={...shared.prefs,city:c};S0.days=shared.days;S0.cur=Object.keys(shared.days)[0];save();history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true;$("#wizard").hidden=true;$("#planner").hidden=false;renderExploreControls();renderPlan();toast("המסלול ששותף נטען")};
     $("#dismissShared").onclick=()=>{history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true}}
+  if(bootErr){showLoader(c0,0,cityError(bootErr)+" המסלול שלך שמור ולא נמחק.");$("#ldRetry").onclick=()=>location.reload();$("#ldBack").onclick=()=>openWizard(true);$("#ldRetry").focus();return}
   if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()}else openWizard(false);
+
 })();
 </script>
 </body>
