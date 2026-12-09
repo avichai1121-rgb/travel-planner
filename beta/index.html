@@ -1261,7 +1261,8 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   // neighbourhoods: cluster the top places, name each cluster after the closest neighbourhood
   const top=keep.slice(0,90),k=Math.max(3,Math.min(8,Math.round(top.length/7)));
   const cents=kmeans(top,k);const used={};
-  const areas={};cents.forEach((c,i)=>{const h=hoods.slice().sort((a,b)=>(km(c,a)+a.rank*.6+(a.ok?0:3))-(km(c,b)+b.rank*.6+(b.ok?0:3)))[0];let nm=h?h.name:`אזור ${i+1}`;if(used[nm])nm+=` ${++used[nm]}`;else used[nm]=1;areas["a"+i]={name:nm,c:LINE_COLORS[i%LINE_COLORS.length],lat:c.lat,lng:c.lng}});
+  const areas={};cents.forEach((c,i)=>{const near=hoods.filter(x=>km(c,x)<1.5),sc=x=>km(c,x)+x.rank*.5+(x.ok?0:3);
+    const h=(near.length?near.sort((a,b)=>sc(a)-sc(b)):hoods.slice().sort((a,b)=>km(c,a)-km(c,b)))[0];let nm=h?h.name:`אזור ${i+1}`;if(used[nm])nm+=` ${++used[nm]}`;else used[nm]=1;areas["a"+i]={name:nm,c:LINE_COLORS[i%LINE_COLORS.length],lat:c.lat,lng:c.lng}});
   const nearestArea=p=>Object.entries(areas).sort((a,b)=>km(a[1],p)-km(b[1],p))[0][0];
   step(2);
   const heT=keep.filter(r=>r.w?.hew).slice(0,80).map(r=>r.w.hew),enT=keep.filter(r=>!r.w?.hew&&r.w?.enw).slice(0,80).map(r=>r.w.enw);
@@ -1281,7 +1282,8 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   const fq=`[out:json][timeout:90];(${Object.values(areas).map(a=>`nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:850,${a.lat},${a.lng});nwr["amenity"~"^(bar|pub|theatre)$"]["name"](around:1100,${a.lat},${a.lng});`).join("\n")});out tags center qt;`;
   const fd=await overpass(fq);
   const byArea={};const fseen=new Set();
-  for(const e of fd.elements||[]){const t=e.tags||{},p=pt(e);if(!p||fseen.has(e.type+e.id))continue;fseen.add(e.type+e.id);
+  for(const e of fd.elements||[]){const t=e.tags||{},p=pt(e);if(!p||fseen.has(e.type+e.id))continue;
+    if(/^(private|customers|no|permissive)$/.test(t.access||"")||/cafeteria|canteen|mensa|kantine|city hall|区役所|社員/i.test((t.name||"")+" "+(t["name:en"]||"")))continue; // staff canteens are not for visitorsfseen.add(e.type+e.id);
     const area=nearestArea(p),a=t.amenity,c=(t.cuisine||"").toLowerCase();
     const kosher=/^(yes|only)$/.test(t["diet:kosher"]||""),vegan=/^(yes|only)$/.test(t["diet:vegan"]||"");
     const chain=!!(t.brand||t["brand:wikidata"]); // Starbucks and friends: well tagged in OSM, but not why people travel
@@ -1299,7 +1301,7 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   step(5);
   return{city,areas,places:places.concat(food),at:Date.now(),v:CITY_V};
 }
-const CITY_V=6; // bump when fetchCity changes, so cached cities are rebuilt
+const CITY_V=7; // bump when fetchCity changes, so cached cities are rebuilt
 const CityDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-cities",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
   async get(id){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async put(o){try{const db=await this.open();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put(o);t.oncomplete=res;t.onerror=res})}catch(e){}}};
@@ -1313,6 +1315,7 @@ function showLoader(city,cur,error){
 }
 async function loadCity(city,{force=false,quiet=false}={}){
   if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();return true}
+  if(!quiet&&$("#planner").hidden)showLoader(city,0);
   let pack=force?null:await CityDB.get(city.id);
   if((!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5)&&PRESETS.some(c=>c.id===city.id)){
     // preset cities are prebuilt twice a month on GitHub (cities/*.json): instant, and no busy servers
@@ -1762,7 +1765,7 @@ applyTheme();
   const c0=S0.prefs?.city||NYC_CITY;
   let bootErr=null;try{await loadCity(c0,{quiet:false})}catch(e){bootErr=e;PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY}
   // the city's data was refreshed and the saved plan points at places that are gone: rebuild it
-  if(!bootErr){const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.filter(id=>!byId(id)).length>ids.length*.3){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
+  if(!bootErr){const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.some(id=>!byId(id))){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
   initMap();renderExploreControls();
   const shared=parseShare();
   if(shared){$("#shareBanner").hidden=false;
