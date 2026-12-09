@@ -788,6 +788,13 @@ h3{font-size:1.1rem;font-weight:700}
 .stop.meal .station{border-radius:5px}
 .stop.evening .station{background:var(--c)}
 .stop .body{padding:4px 0 16px;min-width:0}
+.stop .body.has-img .thumb{float:inline-end;width:112px;height:112px;object-fit:cover;border-radius:var(--r-s);margin-inline-start:14px;margin-bottom:6px;background:var(--rule);border-bottom:4px solid var(--c)}
+.stop .body .stop-actions{clear:both}
+@media (max-width:560px){.stop .body.has-img .thumb{width:76px;height:76px}}
+.place .pimg{width:calc(100% + 32px);margin:-16px -16px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-m) var(--r-m) 0 0;background:var(--rule);display:block}
+.hero-img{margin:0}
+.hero-img img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-s);display:block;background:var(--rule)}
+.hero-img figcaption{font-size:.78rem;color:var(--ink-2);margin-top:4px}
 .stop .kind{font-size:.85rem;font-weight:700;color:var(--ink-2)}
 .stop .name{font-size:1.15rem;font-weight:800;margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .stop .name button{all:unset;cursor:pointer;border-bottom:2px solid transparent}
@@ -876,6 +883,16 @@ h3{font-size:1.1rem;font-weight:700}
 .choice input:checked+span::after{content:"✓";position:absolute;top:8px;inset-inline-end:12px;font-weight:800}
 .wnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
 .err{color:var(--danger);font-weight:700;min-height:1.6em;margin:10px 0 0}
+
+/* ============ City picker + loader ============ */
+.combo{position:relative}
+.combo-list{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:50;list-style:none;margin:0;padding:6px;background:var(--surface);border:1.5px solid var(--ink-2);border-radius:var(--r-s);box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:300px;overflow:auto}
+.combo-list li{padding:10px 12px;border-radius:6px;cursor:pointer;min-height:44px}
+.combo-list li[aria-selected="true"],.combo-list li:hover{background:var(--tile);outline:2px solid var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.load-steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.load-steps li{color:var(--ink-2)}.load-steps li.ok{color:var(--ok);font-weight:600}.load-steps li.now{color:var(--ink);font-weight:700}
+.load-steps li span{display:inline-block;width:1.4em}
 
 /* ============ Dialog ============ */
 dialog{border:0;border-radius:var(--r-m);padding:0;max-width:min(640px,94vw);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -979,7 +996,7 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
     <div class="prep" id="prep"></div>
   </section>
 </main>
-<footer>המפה: © OpenStreetMap contributors · Leaflet. המקומות נבחרו ידנית, בלי דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
+<footer>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet. בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
@@ -995,7 +1012,7 @@ footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);
 <script>
 "use strict";
 /* ================= DATA ================= */
-const AREAS={
+let AREAS={
   up:{name:"אפטאון וסנטרל פארק",c:"--l3"}, harlem:{name:"הארלם",c:"--l7"}, mid:{name:"מידטאון",c:"--l2"},
   west:{name:"צ'לסי והאדסון יארדס",c:"--l6"}, village:{name:"גריניץ' וילג' וסוהו",c:"--l4"},
   les:{name:"לואר איסט סייד וצ'יינה טאון",c:"--l5"}, down:{name:"דאונטאון",c:"--l1"}, bk:{name:"ברוקלין",c:"--l7"}
@@ -1003,11 +1020,11 @@ const AREAS={
 const LINE_COLORS=["--l1","--l2","--l3","--l4","--l5","--l6","--l7"];
 const INTERESTS={landmarks:"אייקונים",museums:"מוזיאונים",nature:"פארקים",views:"תצפיות",shopping:"שכונות וקניות",hidden:"פנינים נסתרות",nightlife:"בילוי בלילה"};
 const INTEREST_HINT={landmarks:"פסל החירות, טיימס סקוור",museums:"המט, MoMA, הוויטני",nature:"סנטרל פארק, ההיי ליין",views:"שקיעה מגובה",shopping:"סוהו, וויליאמסבורג",hidden:"מה שתיירים מפספסים",nightlife:"ברודוויי, ג'אז, סטנדאפ"};
-const CUISINES={pizza:"פיצה",deli:"דלי ובייגל",asian:"אסייתי",italian:"איטלקי",french:"צרפתי",steak:"סטייק",american:"אמריקאי",burger:"המבורגר",street:"אוכל רחוב",fine:"מסעדת שף",dessert:"מאפים",market:"שוק אוכל"};
+const CUISINES={pizza:"פיצה",deli:"דלי ובייגל",asian:"אסייתי",italian:"איטלקי",french:"צרפתי",steak:"סטייק",american:"אמריקאי",burger:"המבורגר",street:"אוכל רחוב",fine:"מסעדת שף",dessert:"מאפים",market:"שוק אוכל",local:"מטבח מקומי",seafood:"דגים ופירות ים",veg:"צמחוני וטבעוני",mideast:"מזרח תיכוני",mexican:"מקסיקני",cafe:"בית קפה"};
 const S=(id,name,en,lat,lng,area,tags,dur,indoor,desc)=>({id,name,en,lat,lng,area,type:"sight",tags,dur,indoor,desc});
 const F=(id,name,en,lat,lng,area,meals,cuisine,price,desc)=>({id,name,en,lat,lng,area,type:"food",meals,cuisine,price,indoor:true,dur:meals.includes("dinner")?90:60,desc});
 const E=(id,name,en,lat,lng,area,dur,desc)=>({id,name,en,lat,lng,area,type:"evening",tags:["nightlife"],dur,indoor:true,desc});
-const PLACES=[
+let PLACES=[
  S("central-park","סנטרל פארק","Central Park",40.7829,-73.9654,"up",["nature","landmarks"],120,false,"הריאה הירוקה של מנהטן. באפריל הכל פורח, וכדאי להיכנס ברגל או לשכור אופניים."),
  S("met","מוזיאון המטרופוליטן","The Metropolitan Museum of Art",40.7794,-73.9632,"up",["museums","landmarks"],180,true,"אחד ממוזיאוני האמנות הגדולים בעולם. אי אפשר לראות הכל, אז כדאי לבחור שני אגפים."),
  S("amnh","מוזיאון הטבע האמריקאי","American Museum of Natural History",40.7813,-73.9740,"up",["museums"],150,true,"דינוזאורים, הלוויתן הכחול והפלנטריום. מושלם ליום גשום."),
@@ -1081,20 +1098,239 @@ const PLACES=[
  E("brooklyn-bowl","Brooklyn Bowl","Brooklyn Bowl",40.7219,-73.9575,"bk",120,"באולינג, הופעות חיות ואוכל באותו מקום."),
 ];
 const byId=id=>PLACES.find(p=>p.id===id);
+const price=p=>p.price?"$".repeat(p.price):"";
+const langAttr=p=>p.lang==="en"?' lang="en" dir="ltr"':"";
 const KIND={breakfast:"ארוחת בוקר",sight:"ביקור",lunch:"ארוחת צהריים",sunset:"שקיעה",dinner:"ארוחת ערב",evening:"בלילה",custom:"הוספתי בעצמי"};
 const MEALS=["breakfast","lunch","dinner"];
 const MOODS=["🤩","😊","😌","😴","🌧️"];
-const PREP=[
-  {t:"מסמכים",items:["דרכון בתוקף לכל תקופת הטיול","אישור ESTA (רק דרך האתר הרשמי)","ביטוח נסיעות כולל ביטוח רפואי","צילום של הדרכון בטלפון ובמייל"]},
-  {t:"כסף ותחבורה",items:["כרטיס אשראי בלי עמלת המרה","לבדוק תשלום ללא מגע ב-OMNY לרכבת התחתית","להוריד אפליקציית ניווט עם מפות אופליין","להזמין מראש פסל החירות, Top of the Rock ומסעדות פופולריות"]},
-  {t:"מזוודה לאפריל",items:["שכבות: חולצות ארוכות וסוודר","מעיל קל שעומד ברוח","מטרייה קטנה","נעלי הליכה נוחות (ההליכה היומית ארוכה)","מתאם לשקע אמריקאי (Type A/B)","סוללת גיבוי"]},
-];
-const LINKS=[
-  ["ESTA, האתר הרשמי של ממשלת ארה\"ב","https://esta.cbp.dhs.gov/"],
-  ["MTA, הרכבת התחתית והאוטובוסים","https://new.mta.info/"],
-  ["NYC Tourism, האתר הרשמי של העיר","https://www.nyctourism.com/"],
-  ["פסל החירות, כרטיסים רשמיים (Statue City Cruises)","https://www.statuecitycruises.com/"],
-];
+function prepGroups(){const us=CITY.cc==="us",nyc=CITY.id==="nyc";return[
+  {t:"מסמכים",items:["דרכון בתוקף לכל תקופת הטיול (ובדקו כמה זמן תוקף היעד דורש)",us?"אישור ESTA (רק דרך האתר הרשמי)":"לבדוק דרישות כניסה לישראלים לפני הטיסה","ביטוח נסיעות כולל ביטוח רפואי","צילום של הדרכון בטלפון ובמייל"]},
+  {t:"כסף ותחבורה",items:["כרטיס אשראי בלי עמלת המרה",nyc?"לבדוק תשלום ללא מגע ב-OMNY לרכבת התחתית":"לבדוק איך משלמים בתחבורה הציבורית ביעד","להוריד אפליקציית ניווט עם מפות אופליין","להזמין מראש אטרקציות ומסעדות פופולריות"]},
+  {t:"מזוודה",items:["בגדים לפי תחזית של שבוע לפני הטיסה","מעיל קל ומטרייה קטנה","נעלי הליכה נוחות (ההליכה היומית ארוכה)",us?"מתאם לשקע אמריקאי (Type A/B)":"מתאם לשקע המקומי (בדקו את סוג השקע ביעד)","סוללת גיבוי"]}]}
+function prepLinks(){const L=[];
+  if(CITY.cc==="us")L.push(["ESTA, האתר הרשמי של ממשלת ארה\"ב","https://esta.cbp.dhs.gov/"]);
+  if(CITY.id==="nyc")L.push(["MTA, הרכבת התחתית והאוטובוסים","https://new.mta.info/"],["NYC Tourism, האתר הרשמי של העיר","https://www.nyctourism.com/"],["פסל החירות, כרטיסים רשמיים (Statue City Cruises)","https://www.statuecitycruises.com/"]);
+  else L.push([`מדריך ${CITY.name} ב-Wikivoyage`,`https://en.wikivoyage.org/wiki/Special:Search?search=${encodeURIComponent(CITY.en||CITY.name)}`]);
+  const P0=S0.prefs||{};L.push([`טיסות ל${CITY.name} ב-Google Flights`,"https://www.google.com/travel/flights?q="+encodeURIComponent(`Flights from Tel Aviv to ${CITY.en||CITY.name}`+(P0.start?` on ${P0.start}`:"")+(P0.end?` returning ${P0.end}`:""))],
+    [`מלונות ב${CITY.name} ב-Booking`,`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(CITY.en||CITY.name)}`+(P0.start&&P0.end?`&checkin=${P0.start}&checkout=${P0.end}`:"")]);
+  return L}
+
+/* ================= WORLD: any city from open data (OpenStreetMap + Wikidata + Wikipedia) ================= */
+// NYC keeps its hand-checked data ("verified"). Every other city is built live from open data, cached on the device.
+const NYC_CITY={id:"nyc",name:"ניו יורק",en:"New York",country:"ארצות הברית",cc:"us",lat:40.742,lng:-73.985,verified:true,code:"NYC"};
+const NYC_PLACES=PLACES,NYC_AREAS=AREAS;
+const PRESETS=[NYC_CITY,
+  {id:"p-paris",name:"פריז",en:"Paris",country:"צרפת",cc:"fr",lat:48.8566,lng:2.3522},
+  {id:"p-rome",name:"רומא",en:"Rome",country:"איטליה",cc:"it",lat:41.8933,lng:12.4829},
+  {id:"p-london",name:"לונדון",en:"London",country:"בריטניה",cc:"gb",lat:51.5074,lng:-0.1278},
+  {id:"p-barcelona",name:"ברצלונה",en:"Barcelona",country:"ספרד",cc:"es",lat:41.3874,lng:2.1686},
+  {id:"p-amsterdam",name:"אמסטרדם",en:"Amsterdam",country:"הולנד",cc:"nl",lat:52.3728,lng:4.8936},
+  {id:"p-tokyo",name:"טוקיו",en:"Tokyo",country:"יפן",cc:"jp",lat:35.6812,lng:139.7671}];
+let CITY=NYC_CITY;
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJSON(url,opts={},tries=2){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,opts);if(r.ok)return await r.json();err=new Error("HTTP "+r.status)}catch(e){err=e}if(i<tries-1)await sleep(1500*(i+1))}throw err}
+// Public Overpass servers are often busy or down. Ask one; if it fails, ask the next at once; if it is only slow,
+// ask the next one too after 9 s. The first good answer wins and the others are cancelled.
+// If every server said no (busy / rate limit), wait and go round again: 2 more rounds, 4 s and 10 s later.
+async function overpass(q){let err;for(const wait of [0,4000,10000]){if(wait)await sleep(wait);try{return await overpassRound(q)}catch(e){err=e}}throw err}
+function overpassRound(q){
+  const body="data="+encodeURIComponent(q),headers={"Content-Type":"application/x-www-form-urlencoded"},ctl=[];
+  return new Promise((resolve,reject)=>{let i=0,running=0,done=false,timer;const errs=[];
+    const next=()=>{clearTimeout(timer);if(done)return;if(i>=OVERPASS.length){if(!running)reject(errs[0]||new Error("overpass"));return}
+      const c=new AbortController();ctl.push(c);running++;
+      fetch(OVERPASS[i++],{method:"POST",body,headers,signal:c.signal})
+        .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}) // an XML error page fails here too
+        .then(j=>{if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);if(done)return;done=true;clearTimeout(timer);ctl.forEach(x=>x.abort());resolve(j)})
+        .catch(e=>{running--;errs.push(e);next()});
+      timer=setTimeout(next,9000)};
+    next()});
+}
+let lastGeo=0;
+async function geocode(q){
+  const wait=1100-(Date.now()-lastGeo);if(wait>0)await sleep(wait);lastGeo=Date.now(); // Nominatim policy: max 1 request per second
+  const res=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=he,en&q=${encodeURIComponent(q)}`,{},1);
+  const places=res.filter(r=>r.class==="place"||r.class==="boundary"||["city","town","village","municipality"].includes(r.addresstype));
+  return (places.length?places:res).slice(0,6).map(r=>{const cc=(r.address?.country_code||"").toLowerCase();const nm=r.name||r.display_name.split(",")[0];
+    if(cc==="us"&&/new york|ניו יורק/i.test(nm))return NYC_CITY;
+    const pre=PRESETS.find(c=>c.cc===cc&&km(c,{lat:+r.lat,lng:+r.lon})<15&&[c.name,c.en].some(n=>n.toLowerCase()===nm.toLowerCase()));if(pre)return{...pre,full:r.display_name}; // same city, use the prebuilt data
+    return{id:"osm-"+r.osm_type[0]+r.osm_id,name:nm,en:nm,full:r.display_name,country:r.address?.country||"",cc,lat:+r.lat,lng:+r.lon}});
+}
+const CUI_MAP=[[/pizza/,"pizza"],[/steak/,"steak"],[/burger/,"burger"],[/sushi|ramen|japanese|chinese|thai|vietnamese|korean|asian|indian|noodle|dim_sum|dumpling/,"asian"],[/seafood|fish/,"seafood"],[/vegan|vegetarian/,"veg"],[/lebanese|israeli|middle_eastern|turkish|greek|mediterranean|arab|persian|falafel|hummus/,"mideast"],[/mexican|taco|latin|peruvian/,"mexican"],[/italian|pasta/,"italian"],[/french|bistro|brasserie/,"french"],[/american|diner|bbq|barbecue/,"american"],[/kebab|sandwich|hot_dog|street|crepe|friture/,"street"],[/coffee|cake|ice_cream|dessert|pastry|bakery|donut|chocolate/,"dessert"],[/regional|local|traditional|spanish|portuguese|german|polish|georgian|austrian|czech|tapas|british|dutch/,"local"]];
+function classify(t){
+  const tr=t.tourism,h=t.historic,l=t.leisure,a=t.amenity;
+  if(tr==="museum")return{tags:["museums"],dur:120,indoor:true,kind:"מוזיאון"};
+  if(tr==="gallery")return{tags:["museums"],dur:60,indoor:true,kind:"גלריה"};
+  if(tr==="zoo")return{tags:["nature"],dur:150,indoor:false,kind:"גן חיות"};
+  if(tr==="aquarium")return{tags:["nature"],dur:120,indoor:true,kind:"אקווריום"};
+  if(tr==="viewpoint")return{tags:["views"],dur:30,indoor:false,kind:"נקודת תצפית"};
+  if(["castle","palace","fort"].includes(h))return{tags:["landmarks"],dur:90,indoor:true,kind:"ארמון או מבצר"};
+  if(a==="place_of_worship"||h==="church"||h==="monastery")return{tags:["landmarks"],dur:35,indoor:true,kind:"מבנה דת היסטורי"};
+  if(["ruins","archaeological_site"].includes(h))return{tags:["landmarks"],dur:75,indoor:false,kind:"אתר היסטורי"};
+  if(["monument","memorial","city_gate"].includes(h))return{tags:["landmarks"],dur:20,indoor:false,kind:"אנדרטה"};
+  if(l==="park"||l==="garden")return{tags:["nature"],dur:60,indoor:false,kind:l==="garden"?"גן":"פארק"};
+  if(a==="marketplace")return{tags:["shopping"],dur:60,indoor:false,kind:"שוק"};
+  if(tr==="attraction")return{tags:["landmarks"],dur:45,indoor:false,kind:"אטרקציה"};
+  return null;
+}
+const latinOrHe=x=>!!x&&/^[\p{Script=Latin}\p{Script=Hebrew}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(x);
+const readable=t=>t["name:he"]||(latinOrHe(t.name)?t.name:t["name:en"]||t.name);
+const pt=e=>e.lat!=null?{lat:e.lat,lng:e.lon}:e.center?{lat:e.center.lat,lng:e.center.lon}:null;
+async function wikidata(ids){const out={},batches=[];for(let i=0;i<ids.length;i+=50)batches.push(ids.slice(i,i+50));
+  const one=async b=>{let j;try{j=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|labels|descriptions&languages=he|en&ids=${b.join("|")}`)}catch(e){return}
+    for(const[id,e]of Object.entries(j.entities||{})){if(!e.sitelinks)continue;const sl=e.sitelinks;
+      out[id]={n:Object.keys(sl).filter(k=>/wiki$/.test(k)&&!/^(commons|species|meta|mediawiki|wikidata|sources)wiki$/.test(k)).length,he:e.labels?.he?.value,en:e.labels?.en?.value,hew:sl.hewiki?.title,enw:sl.enwiki?.title,person:/\(\d{3,4}\s*[–-]\s*\d{3,4}\)|\b(born|politician|president|painter|writer|poet|composer|general|emperor|king|queen|philosopher|scientist|actor|singer|saint)\b/i.test(e.descriptions?.en?.value||"")}}};
+  for(let i=0;i<batches.length;i+=3)await Promise.all(batches.slice(i,i+3).map(one)); // 3 at a time, polite to Wikimedia
+  return out}
+async function extracts(lang,titles){const out={};
+  for(let i=0;i<titles.length;i+=20){const b=titles.slice(i,i+20);
+    const j=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&exsentences=2&redirects=1&titles=${encodeURIComponent(b.join("|"))}`);
+    const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);(j.query?.redirects||[]).forEach(n=>back[n.to]=back[n.from]||n.from);
+    for(const p of Object.values(j.query?.pages||{}))if(p.extract)out[back[p.title]||p.title]=p.extract.replace(/\s+/g," ").trim()}
+  return out}
+// Lead photo of each place's Wikipedia article (free licences only). check=true: the article must sit within 1.5 km of the place.
+async function wikiImages(lang,items,check){const out={};
+  for(let i=0;i<items.length;i+=50){const b=items.slice(i,i+50);let j;
+    try{j=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages${check?"|coordinates&colimit=max":""}&piprop=thumbnail|name&pithumbsize=640&pilicense=free&pilimit=50&titles=${encodeURIComponent(b.map(x=>x.title).join("|"))}`)}catch(e){continue}
+    const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);(j.query?.redirects||[]).forEach(n=>back[n.to]=back[n.from]||n.from);
+    for(const pg of Object.values(j.query?.pages||{})){if(!pg.thumbnail||!pg.pageimage)continue;const t=back[pg.title]||pg.title;
+      for(const it of b.filter(x=>x.title===t)){if(check){const co=pg.coordinates?.[0];if(!co||km(it,{lat:co.lat,lng:co.lon})>1.5)continue}
+        out[it.id]={src:pg.thumbnail.source,file:pg.pageimage}}}}
+  return out}
+const plain=h=>new DOMParser().parseFromString(h,"text/html").body.textContent.replace(/\s+/g," ").trim();
+// Who took the photo and under which licence (from Commons). A photo without a known credit is dropped.
+async function withCredits(imgs){const files=[...new Set(Object.values(imgs).map(x=>x.file))],cr={};
+  for(let i=0;i<files.length;i+=50){const b=files.slice(i,i+50);let j;
+    try{j=await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=${encodeURIComponent(b.map(x=>"File:"+x).join("|"))}`)}catch(e){continue}
+    const back={};(j.query?.normalized||[]).forEach(n=>back[n.to]=n.from);
+    for(const pg of Object.values(j.query?.pages||{})){const m=pg.imageinfo?.[0]?.extmetadata;if(!m)continue;
+      cr[(back[pg.title]||pg.title).replace(/^File:/,"")]={by:cut(plain(m.Artist?.value||"")||"לא צוין",60),lic:plain(m.LicenseShortName?.value||"")}}}
+  const out={};for(const[id,x]of Object.entries(imgs)){const c=cr[x.file];if(c&&c.lic)out[id]={src:x.src,by:c.by,lic:c.lic,page:"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(x.file)}}
+  return out}
+async function placePhotos(items){ // items: [{id,lat,lng,en,he}] from Wikidata titles
+  const en=await wikiImages("en",items.filter(x=>x.en).map(x=>({...x,title:x.en})));
+  const he=await wikiImages("he",items.filter(x=>!en[x.id]&&x.he).map(x=>({...x,title:x.he})));
+  return withCredits({...he,...en})}
+// NYC was checked by hand and has no Wikipedia titles: match by English name, and only keep an article that is really there
+async function addNycPhotos(){
+  let pack=await CityDB.get("img-nyc");
+  if(!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5){
+    try{const items=NYC_PLACES.map(p=>({id:p.id,lat:p.lat,lng:p.lng,title:p.en}));
+      pack={id:"img-nyc",v:CITY_V,at:Date.now(),imgs:await withCredits(await wikiImages("en",items,true))};await CityDB.put(pack)}catch(e){return}}
+  NYC_PLACES.forEach(p=>{if(pack.imgs[p.id])p.img=pack.imgs[p.id]});
+  try{if(CITY.verified&&S0.prefs&&!$("#planner").hidden&&S0.days[S0.cur]){const y=scrollY;renderDay();renderExplore();scrollTo(0,y)}}catch(e){}
+}
+const cut=(s,n)=>s.length>n?s.slice(0,s.lastIndexOf(" ",n)>n*.6?s.lastIndexOf(" ",n):n)+"…":s;
+// pts are sorted by fame. Seeds = the most famous places that are at least 1.6 km apart, so areas form around
+// what visitors come for (not around the city's edges). Centroids are weighted by fame too.
+function kmeans(pts,k){
+  const w=p=>1+Math.min(4,(p.pop||0)/25);
+  let c=[];for(const p of pts){if(c.length>=k)break;if(c.every(x=>km(x,p)>=1.6))c.push(p)}
+  while(c.length<k){let best=null,bd=-1;for(const p of pts){const d=Math.min(...c.map(x=>km(x,p)));if(d>bd){bd=d;best=p}}c.push(best)}
+  c=c.map(x=>({lat:x.lat,lng:x.lng}));
+  for(let it=0;it<20;it++){const g=c.map(()=>[]);pts.forEach(p=>{let bi=0,bd=1e9;c.forEach((x,i)=>{const d=km(x,p);if(d<bd){bd=d;bi=i}});g[bi].push(p)});
+    c=c.map((x,i)=>{if(!g[i].length)return x;const W=g[i].reduce((t,p)=>t+w(p),0);return{lat:g[i].reduce((t,p)=>t+p.lat*w(p),0)/W,lng:g[i].reduce((t,p)=>t+p.lng*w(p),0)/W}})}
+  return c}
+async function fetchCity(city,step){
+  const{lat,lng}=city,dLat=6.5/111,dLng=6.5/(111*Math.cos(lat*Math.PI/180)),A="";
+  const BB=[lat-dLat,lng-dLng,lat+dLat,lng+dLng].map(x=>x.toFixed(4)).join(",");
+  step(0);
+  const q=`[out:json][timeout:90][bbox:${BB}];(
+nwr["tourism"~"^(museum|attraction|viewpoint|gallery|zoo|aquarium)$"]["name"]${A};
+nwr["historic"~"^(castle|monument|memorial|ruins|archaeological_site|palace|fort|city_gate|church|monastery)$"]["wikidata"]${A};
+nwr["leisure"~"^(park|garden)$"]["wikidata"]${A};
+nwr["amenity"="place_of_worship"]["wikidata"]${A};
+nwr["amenity"="marketplace"]["name"]${A};
+node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
+);out tags center qt;`;
+  const data=await overpass(q);
+  const hoods=[],raw=[],seen=new Set();
+  for(const e of data.elements||[]){const t=e.tags||{},p=pt(e);if(!p)continue;
+    if(t.place){hoods.push({...p,name:readable(t),rank:{suburb:0,quarter:1,neighbourhood:2}[t.place]??2,ok:latinOrHe(readable(t))});continue}
+    const cl=classify(t);if(!cl||!t.name)continue;
+    const key=t.wikidata||t.name;if(seen.has(key))continue;seen.add(key);
+    raw.push({...p,t,cl,id:e.type[0]+e.id})}
+  if(raw.length<8)throw new Error("few");
+  step(1);
+  const ids=[...new Set(raw.map(r=>r.t.wikidata).filter(x=>/^Q\d+$/.test(x||"")))].slice(0,2500);
+  const wd=ids.length?await wikidata(ids):{};
+  for(const r of raw){let w=wd[r.t.wikidata];if(w&&w.person&&["memorial","monument"].includes(r.t.historic))w=null;r.w=w;r.pop=w?w.n:0;
+    r.score=r.pop+(r.t.tourism==="museum"?6:0)+(w?3:0)+(["viewpoint","marketplace","zoo","aquarium"].includes(r.t.tourism||r.t.amenity)?4:0)}
+  const keep=[];for(const r of raw.filter(r=>r.pop>0||["museum","viewpoint","zoo","aquarium"].includes(r.t.tourism)||r.t.amenity==="marketplace").sort((a,b)=>b.score-a.score)){
+    if(keep.length>=140)break;if(keep.some(k=>km(k,r)<0.18))continue;keep.push(r)} // one stop per spot: no "Louvre" and then "Louvre Pyramid"
+  // neighbourhoods: cluster the top places, name each cluster after the closest neighbourhood
+  const top=keep.slice(0,90),k=Math.max(3,Math.min(8,Math.round(top.length/7)));
+  const cents=kmeans(top,k);const used={};
+  const areas={};cents.forEach((c,i)=>{const near=hoods.filter(x=>km(c,x)<1.5),sc=x=>km(c,x)+x.rank*.5+(x.ok?0:3);
+    const h=(near.length?near.sort((a,b)=>sc(a)-sc(b)):hoods.slice().sort((a,b)=>km(c,a)-km(c,b)))[0];let nm=h?h.name:`אזור ${i+1}`;if(used[nm])nm+=` ${++used[nm]}`;else used[nm]=1;areas["a"+i]={name:nm,c:LINE_COLORS[i%LINE_COLORS.length],lat:c.lat,lng:c.lng}});
+  const nearestArea=p=>Object.entries(areas).sort((a,b)=>km(a[1],p)-km(b[1],p))[0][0];
+  step(2);
+  const heT=keep.filter(r=>r.w?.hew).slice(0,80).map(r=>r.w.hew),enT=keep.filter(r=>!r.w?.hew&&r.w?.enw).slice(0,80).map(r=>r.w.enw);
+  let he={},en={};try{he=heT.length?await extracts("he",heT):{}}catch(e){}try{en=enT.length?await extracts("en",enT):{}}catch(e){}
+  const famousCut=keep[Math.min(9,keep.length-1)].score;
+  const places=keep.map(r=>{const t=r.t,w=r.w,area=nearestArea(r);
+    const name=w?.he||t["name:he"]||w?.en||readable(t);
+    let desc,lang="he";const tidy=x=>x.replace(/\s*ⓘ/g,"").replace(/\([^()]*:\s*\)/g,"").replace(/\(\s*\)/g,"").replace(/\s+([,.])/g,"$1").replace(/\s+/g," ");
+    if(w?.hew&&he[w.hew]){desc=cut(tidy(he[w.hew]),240)}else if(w?.enw&&en[w.enw]){desc=cut(tidy(en[w.enw]),240);lang="en"}else desc=`${r.cl.kind} באזור ${areas[area].name}.`;
+    const tags=[...r.cl.tags];if((r.pop>0&&r.pop<=12)||(!w&&t.tourism==="viewpoint"))tags.push("hidden");
+    let dur=r.cl.dur;if(t.tourism==="museum"&&r.pop>60)dur=180;
+    return{id:r.id,name,en:t["name:en"]||w?.en||t.name,lat:r.lat,lng:r.lng,area,type:"sight",tags,dur,indoor:r.cl.indoor,desc,lang,kindLabel:r.cl.kind,pop:r.pop,famous:r.score>=famousCut,
+      wiki:w?.hew?`https://he.wikipedia.org/wiki/${encodeURIComponent(w.hew)}`:w?.enw?`https://en.wikipedia.org/wiki/${encodeURIComponent(w.enw)}`:null,hours:t.opening_hours||null,web:t.website||t["contact:website"]||null}});
+  step(3);
+  try{const ph=await placePhotos(places.map(p=>{const w=keep.find(r=>r.id===p.id)?.w;return{id:p.id,lat:p.lat,lng:p.lng,en:w?.enw,he:w?.hew}}));places.forEach(p=>{if(ph[p.id])p.img=ph[p.id]})}catch(e){}
+  step(4);
+  const fq=`[out:json][timeout:90];(${Object.values(areas).map(a=>`nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:850,${a.lat},${a.lng});nwr["amenity"~"^(bar|pub|theatre)$"]["name"](around:1100,${a.lat},${a.lng});`).join("\n")});out tags center qt;`;
+  const fd=await overpass(fq);
+  const byArea={};const fseen=new Set();
+  for(const e of fd.elements||[]){const t=e.tags||{},p=pt(e);if(!p||fseen.has(e.type+e.id))continue;
+    if(/^(private|customers|no|permissive)$/.test(t.access||"")||/cafeteria|canteen|mensa|kantine|city hall|区役所|社員/i.test((t.name||"")+" "+(t["name:en"]||"")))continue; // staff canteens are not for visitorsfseen.add(e.type+e.id);
+    const area=nearestArea(p),a=t.amenity,c=(t.cuisine||"").toLowerCase();
+    const kosher=/^(yes|only)$/.test(t["diet:kosher"]||""),vegan=/^(yes|only)$/.test(t["diet:vegan"]||"");
+    const chain=!!(t.brand||t["brand:wikidata"]); // Starbucks and friends: well tagged in OSM, but not why people travel
+    const q=(t.wikidata&&!chain?2:0)+(t.website||t["contact:website"]?1:0)+(t.opening_hours?1:0)+(c?1:0)+(t["name:en"]?(latinOrHe(t.name)?1:3):0)+(kosher?2:0)-(chain?6:0);
+    let o;
+    if(a==="bar"||a==="pub"||a==="theatre"){o={type:"evening",tags:["nightlife"],dur:a==="theatre"?150:90,kindLabel:a==="theatre"?"תיאטרון":a==="pub"?"פאב":"בר"}}
+    else{let cu=a==="cafe"?"cafe":a==="fast_food"?"street":"local";for(const[re,k]of CUI_MAP)if(re.test(c)){cu=k;break}if(vegan&&cu==="local")cu="veg";
+      const meals=a==="cafe"?["breakfast","lunch"]:a==="fast_food"?["lunch"]:["lunch","dinner"];
+      o={type:"food",meals,cuisine:cu,price:null,dur:meals.includes("dinner")?90:60,kosher,kindLabel:a==="cafe"?"בית קפה":a==="fast_food"?"אוכל מהיר":"מסעדה"}}
+    (byArea[area]=byArea[area]||[]).push({id:e.type[0]+e.id,name:readable(t),en:t["name:en"]||t.name,lat:p.lat,lng:p.lng,area,indoor:true,q,hours:t.opening_hours||null,web:t.website||t["contact:website"]||null,lang:"he",...o})}
+  const food=[];for(const list of Object.values(byArea)){list.sort((a,b)=>b.q-a.q);
+    const pickT=(fn,n)=>list.filter(fn).slice(0,n);
+    const chosen=new Set([...pickT(x=>x.type==="food"&&x.meals.includes("dinner"),26),...pickT(x=>x.type==="food"&&x.meals.includes("breakfast"),8),...pickT(x=>x.type==="food"&&x.kosher,10),...pickT(x=>x.type==="evening",6)]);
+    for(const x of chosen){x.desc=`${x.kindLabel}${x.type==="food"&&x.cuisine?` · ${CUISINES[x.cuisine]}`:""} באזור ${areas[x.area].name}.${x.kosher?" מסומן ככשר ב-OpenStreetMap, כדאי לוודא תעודה.":""}`;food.push(x)}}
+  step(5);
+  return{city,areas,places:places.concat(food),at:Date.now(),v:CITY_V};
+}
+const CITY_V=7; // bump when fetchCity changes, so cached cities are rebuilt
+const CityDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-cities",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
+  async get(id){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
+  async put(o){try{const db=await this.open();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put(o);t.oncomplete=res;t.onerror=res})}catch(e){}}};
+const LOAD_STEPS=["מוצא אטרקציות ומוזיאונים ב-OpenStreetMap","בודק כמה כל מקום מפורסם (Wikidata)","מביא תיאורים מוויקיפדיה","מביא תמונות מוויקימדיה","מחפש מסעדות, בתי קפה וברים בכל שכונה","מכין את המפה"];
+function showLoader(city,cur,error){
+  $("#planner").hidden=true;const w=$("#wizard");w.hidden=false;
+  w.innerHTML=`<div class="wcard loader" role="status" aria-live="polite"><h2>בונים את ${esc(city.name)}</h2>
+   <p class="hint">${error?"":"אוספים נתונים פתוחים ואמיתיים על העיר. בפעם הראשונה זה לוקח עד דקה, ואחר כך העיר נשמרת במכשיר."}</p>
+   <ol class="load-steps">${LOAD_STEPS.map((s,i)=>`<li class="${i<cur?"ok":i===cur&&!error?"now":""}"><span aria-hidden="true">${i<cur?"✓":i===cur&&!error?"…":"○"}</span> ${s}${i<cur?'<span class="sr-only"> (הושלם)</span>':""}</li>`).join("")}</ol>
+   ${error?`<p class="err">${esc(error)}</p><div class="wnav"><button class="btn" id="ldBack">בחר עיר אחרת</button><button class="btn ink" id="ldRetry">נסה שוב</button></div>`:""}</div>`;
+}
+async function loadCity(city,{force=false,quiet=false}={}){
+  if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();return true}
+  if(!quiet&&$("#planner").hidden)showLoader(city,0);
+  let pack=force?null:await CityDB.get(city.id);
+  if((!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5)&&PRESETS.some(c=>c.id===city.id)){
+    // preset cities are prebuilt twice a month on GitHub (cities/*.json): instant, and no busy servers
+    try{const r=await fetch((location.pathname.includes("/beta/")?"../":"")+"cities/"+city.id+".json",{cache:"no-cache"});
+      if(r.ok){const pre=await r.json();if(pre.v===CITY_V&&Date.now()-pre.at<45*864e5){pack=pre;await CityDB.put(pre)}}}catch(e){}}
+  if(!pack||pack.v!==CITY_V||Date.now()-pack.at>45*864e5){
+    if(!quiet)showLoader(city,0);
+    pack=await fetchCity(city,i=>{if(!quiet)showLoader(city,i)});
+    await CityDB.put({...pack,id:city.id});
+  }
+  PLACES=pack.places;AREAS=pack.areas;CITY={...city,verified:false};
+  if(map)map.setView([city.lat,city.lng],13);
+  return true;
+}
+function cityError(e){return e&&e.message==="few"?"מצאנו מעט מדי מקומות בעיר הזו במאגר הפתוח. נסו עיר גדולה יותר בסביבה.":"שרתי הנתונים הפתוחים עמוסים או לא זמינים כרגע. נסו שוב בעוד דקה."}
 
 /* ================= STATE ================= */
 const KEY="tp.v4";
@@ -1114,7 +1350,7 @@ function dayList(){const p=S0.prefs;if(!p)return[];const o=[];let d=new Date(p.s
 const fmtLong=iso=>new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
 const fmtShort=iso=>new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
 const lineVar=i=>LINE_COLORS[i%LINE_COLORS.length];
-const gmapsSearch=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.en+", New York");
+const gmapsSearch=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.en+", "+(CITY.en||CITY.name));
 const gmapsDir=(a,b,mode)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${mode==="walk"?"walking":"transit"}`;
 let toastT;
 function toast(msg,undo){const t=$("#toast");$("#toastMsg").textContent=msg;const u=$("#toastUndo");u.hidden=!undo;u.onclick=()=>{undo();hideToast()};t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(hideToast,undo?6000:3200)}
@@ -1126,7 +1362,7 @@ function undoable(msg,before){toast(msg,()=>{S0.days=JSON.parse(before);save();r
 // Rule-based: one neighbourhood per day, nearest-neighbour ordering, meals matched to taste and budget. No AI, no invented data.
 const P=()=>S0.prefs;
 const sightOk=(p,rainy)=>p.type==="sight"&&p.tags.some(t=>P().interests.includes(t))&&(!rainy||p.indoor);
-const foodOk=(p,meal)=>p.type==="food"&&p.meals.includes(meal)&&p.price<=+P().budget;
+const foodOk=(p,meal)=>p.type==="food"&&p.meals.includes(meal)&&(p.price==null||p.price<=+P().budget)&&(!P().kosher||p.kosher);
 function cands(kind,rainy){
   if(kind==="sight")return PLACES.filter(p=>sightOk(p,rainy));
   if(kind==="sunset")return PLACES.filter(p=>p.type==="sight"&&p.tags.includes("views")&&(!rainy||p.indoor));
@@ -1135,12 +1371,15 @@ function cands(kind,rainy){
   return[];
 }
 const tasteBonus=p=>P().cuisines.includes(p.cuisine)?2:0;
+// open-data cities: how famous a place is (Wikipedia languages) is worth up to 3 km of detour. Hand-picked NYC places have no pop, so 0.
+const fame=p=>p.pop?Math.min(3,p.pop/25):0;
 function nearest(list,from,used,bonus=()=>0){const l=list.filter(p=>!used.has(p.id));if(!l.length)return null;l.sort((a,b)=>(km(from,a)-bonus(a))-(km(from,b)-bonus(b)));return l[0]}
 function usedSet(exceptDay){const u=new Set();for(const[d,v]of Object.entries(S0.days))if(d!==exceptDay)v.slots.forEach(s=>u.add(s.id));return u}
 function centerOf(area,rainy){const l=cands("sight",rainy).filter(p=>p.area===area);const src=l.length?l:PLACES.filter(p=>p.area===area);return{lat:src.reduce((t,p)=>t+p.lat,0)/src.length,lng:src.reduce((t,p)=>t+p.lng,0)/src.length}}
 function planDay(area,rainy,used){
   const nS={relaxed:2,normal:3,intense:4}[P().pace];
-  const sights=cands("sight",rainy),c=centerOf(area,rainy),inA=p=>p.area===area?2.2:0;
+  const sights=cands("sight",rainy),c=centerOf(area,rainy),inA=p=>(p.area===area?2.2:0)+fame(p);
+  const near=(list,max)=>list.filter(p=>km(cur,p)<=max); // sunset and night plans stay in the same part of town
   const slots=[];let cur=c;const add=(kind,p)=>{if(p){slots.push({kind,id:p.id});used.add(p.id);cur=p}};
   // meals: if every matching restaurant is already used, allow a repeat from another day (never twice in the same day)
   const meal=kind=>nearest(cands(kind),cur,used,tasteBonus)||nearest(cands(kind),cur,new Set(slots.map(x=>x.id)),tasteBonus);
@@ -1150,9 +1389,9 @@ function planDay(area,rainy,used){
   for(let k=0;k<am;k++)add("sight",nearest(sights,cur,used,inA));
   add("lunch",meal("lunch"));
   for(let k=0;k<nS-am;k++)add("sight",nearest(sights,cur,used,inA));
-  if(P().interests.includes("views"))add("sunset",nearest(cands("sunset",rainy),cur,used));
+  if(P().interests.includes("views"))add("sunset",nearest(near(cands("sunset",rainy),3.5),cur,used,fame));
   add("dinner",meal("dinner"));
-  if(P().interests.includes("nightlife"))add("evening",nearest(cands("evening"),cur,used));
+  if(P().interests.includes("nightlife"))add("evening",nearest(near(cands("evening"),4),cur,used));
   // keep the day realistic: drop sights that would start after 17:45 and night plans after 22:45
   for(let guard=0;guard<10;guard++){const tl=timeline(slots);const bad=tl.findIndex(x=>(x.kind==="sight"&&x.start>17*60+45)||(x.kind==="evening"&&x.start>22*60+45)||(x.kind==="sunset"&&x.start>19*60+30));
     if(bad<0)break;used.delete(slots[bad].id);slots.splice(bad,1)}
@@ -1161,7 +1400,7 @@ function planDay(area,rainy,used){
 function buildAll(){
   const days=dayList(),used=new Set(),usedAreas=new Set();S0.days={};
   const sights=cands("sight");
-  const left=a=>sights.filter(p=>p.area===a&&!used.has(p.id)).length;
+  const left=a=>sights.filter(p=>p.area===a&&!used.has(p.id)).reduce((t,p)=>t+1+fame(p),0);
   days.forEach(d=>{
     const ranked=Object.keys(AREAS).filter(left).sort((x,y)=>left(y)-left(x));
     const area=ranked.find(a=>!usedAreas.has(a))||ranked[0]||"mid";usedAreas.add(area);
@@ -1181,7 +1420,7 @@ function timeline(slots){
 function scoreFood(p,from){
   const taste=P().cuisines.length?(P().cuisines.includes(p.cuisine)?45:10):30;
   const k=km(from,p),dist=Math.max(0,35-Math.round(k*9));
-  const budget=p.price<=+P().budget?20:0;
+  const budget=p.price==null?10:p.price<=+P().budget?20:0;
   return{total:Math.min(100,taste+dist+budget),taste,dist,budget,k};
 }
 
@@ -1189,50 +1428,84 @@ function scoreFood(p,from){
 let wStep=0,draft=null;
 const STEPS=4;
 function openWizard(edit){
-  draft=JSON.parse(JSON.stringify(S0.prefs||{start:"",end:"",interests:["landmarks","museums","nature","views","nightlife"],cuisines:[],pace:"normal",budget:"2"}));
+  draft=JSON.parse(JSON.stringify(S0.prefs||{start:"",end:"",interests:["landmarks","museums","nature","views","nightlife"],cuisines:[],pace:"normal",budget:"2",city:NYC_CITY,kosher:false}));
+  if(!draft.city)draft.city=NYC_CITY;
   wStep=0;$("#planner").hidden=true;$("#wizard").hidden=false;renderWizard(edit);
 }
 function renderWizard(edit){
   const w=$("#wizard");
-  const head=`<div class="hero"><h1>ניו יורק,<br>יום אחרי יום.</h1>
+  const head=`<div class="hero"><h1>כל עיר,<br>יום אחרי יום.</h1>
     <p class="sub">ענו על ארבע שאלות קצרות, ותקבלו מסלול מלא: מה לראות בבוקר, איפה לאכול, מאיפה לראות את השקיעה ולאן ללכת בלילה. אחר כך משנים מה שרוצים.</p>
     <div class="hero-lines" aria-hidden="true">${LINE_COLORS.map((c,i)=>`<span style="background:var(${c})">${i+1}</span>`).join("")}</div></div>`;
   const steps=`<ol class="steps" aria-label="שלב ${wStep+1} מתוך ${STEPS}">${Array.from({length:STEPS},(_,i)=>`<li class="${i<=wStep?"done":""}"></li>`).join("")}</ol>`;
   let body="";
-  if(wStep===0)body=`<h2 id="wh">מתי טסים?</h2><p class="hint">אפשר עד 21 ימים. אם עוד לא קניתם כרטיסים, בחרו תאריכים משוערים ותשנו אחר כך.</p>
+  if(wStep===0)body=`<h2 id="wh">לאן ומתי?</h2><p class="hint">כל עיר בעולם. ניו יורק נבדקה ידנית, ושאר הערים נבנות מנתונים פתוחים (OpenStreetMap וויקיפדיה).</p>
+    <div class="field" style="margin-bottom:14px"><label for="wCity" id="wCityL">עיר</label>
+      <div class="combo"><input class="input" id="wCity" role="combobox" aria-expanded="false" aria-controls="wCityList" aria-autocomplete="list" autocomplete="off" aria-describedby="wCityNote" value="${esc(draft.city.name)}" placeholder="הקלידו שם עיר, למשל ליסבון">
+      <ul id="wCityList" role="listbox" aria-labelledby="wCityL" class="combo-list" hidden></ul></div>
+      <p class="small muted" id="wCityNote" aria-live="polite" style="margin:6px 0 0">${cityNote(draft.city)}</p>
+      <div class="presets" role="group" aria-label="ערים מוכרות">${PRESETS.map(c=>`<button type="button" class="fchip" data-preset="${c.id}" aria-pressed="${c.id===draft.city.id}">${esc(c.name)}${c.verified?" ✓":""}</button>`).join("")}</div></div>
     <div class="two"><div class="field"><label for="wStart">יום הנחיתה</label><input class="input" type="date" id="wStart" value="${draft.start}"></div>
     <div class="field"><label for="wEnd">יום הטיסה חזרה</label><input class="input" type="date" id="wEnd" value="${draft.end}"></div></div>`;
   if(wStep===1)body=`<h2 id="wh">מה מושך אתכם?</h2><p class="hint">בחרו כמה שרוצים. לפי הבחירה נקבע אילו מקומות ייכנסו למסלול.</p>
     <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">תחומי עניין</legend><div class="choices">${Object.entries(INTERESTS).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wi" value="${k}" ${draft.interests.includes(k)?"checked":""}><span><b>${v}</b><em>${INTEREST_HINT[k]}</em></span></label>`).join("")}</div></fieldset>`;
   if(wStep===2)body=`<h2 id="wh">מה אתם אוהבים לאכול?</h2><p class="hint">מסעדות מהסוג שבחרתם יקבלו עדיפות. אם לא תבחרו כלום, נבחר לפי מרחק בלבד.</p>
-    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">סוגי אוכל</legend><div class="choices">${Object.entries(CUISINES).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wc" value="${k}" ${draft.cuisines.includes(k)?"checked":""}><span><b>${v}</b></span></label>`).join("")}</div></fieldset>`;
-  if(wStep===3)body=`<h2 id="wh">באיזה קצב?</h2><p class="hint">הקצב קובע כמה מקומות ייכנסו לכל יום, והתקציב קובע אילו מסעדות יופיעו.</p>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">סוגי אוכל</legend><div class="choices">${Object.entries(CUISINES).filter(([k])=>draft.city.verified?!["local","seafood","veg","mideast","mexican","cafe"].includes(k):true).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wc" value="${k}" ${draft.cuisines.includes(k)?"checked":""}><span><b>${v}</b></span></label>`).join("")}</div></fieldset>
+    ${draft.city.verified?"":`<label class="choice" style="margin-top:14px;display:block"><input type="checkbox" id="wKosher" ${draft.kosher?"checked":""}><span><b>רק מסעדות כשרות</b><em>לפי תיוג ב-OpenStreetMap. התיוג חלקי, אז יהיו פחות אפשרויות, וכדאי לוודא תעודה במקום.</em></span></label>`}`;
+  if(wStep===3)body=`<h2 id="wh">באיזה קצב?</h2><p class="hint">הקצב קובע כמה מקומות ייכנסו לכל יום${draft.city.verified?", והתקציב קובע אילו מסעדות יופיעו":""}.</p>
     <fieldset style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:700;margin-bottom:8px">קצב</legend><div class="choices">${[["relaxed","רגוע","2 מקומות ביום, בלי ארוחת בוקר"],["normal","מאוזן","3 מקומות ביום"],["intense","מקסימום","4 מקומות ביום"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wp" value="${k}" ${draft.pace===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>
-    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:8px">תקציב לארוחה</legend><div class="choices">${[["1","$","זול"],["2","$$","בינוני"],["3","$$$","גבוה"],["4","$$$$","בלי הגבלה"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wb" value="${k}" ${draft.budget===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>`;
+    ${draft.city.verified?"":`<p class="small muted" style="margin:0">ב${esc(draft.city.name)} אין במאגר הפתוח מידע על מחירים, לכן אין כאן בחירת תקציב.</p>`}
+    <fieldset style="border:0;padding:0;margin:0" ${draft.city.verified?"":"hidden"}><legend style="font-weight:700;margin-bottom:8px">תקציב לארוחה</legend><div class="choices">${[["1","$","זול"],["2","$$","בינוני"],["3","$$$","גבוה"],["4","$$$$","בלי הגבלה"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wb" value="${k}" ${draft.budget===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>`;
   w.innerHTML=`${wStep===0&&!edit?head:""}${steps}<form class="wcard" id="wForm" aria-labelledby="wh" novalidate>${body}<p class="err" id="wErr" role="alert"></p>
     <div class="wnav">${wStep>0?`<button type="button" class="btn" id="wBack">חזרה</button>`:(S0.prefs?`<button type="button" class="btn" id="wCancel">ביטול</button>`:"<span></span>")}
     <button type="submit" class="btn ${wStep===STEPS-1?"cab":"ink"}">${wStep===STEPS-1?"בנה לי את המסלול":"המשך"}</button></div></form>`;
   $("#wForm").onsubmit=e=>{e.preventDefault();wNext()};
   $("#wBack")&&($("#wBack").onclick=()=>{readStep();wStep--;renderWizard(edit);focusWiz()});
   $("#wCancel")&&($("#wCancel").onclick=()=>{$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()});
+  if(wStep===0)bindCombo();
+}
+function cityNote(c){return c.verified?"✓ עיר מאומתת: 72 מקומות שנבדקו ידנית, כולל מחירים משוערים.":`נבחר: ${c.full||c.name+(c.country?", "+c.country:"")}. הנתונים ייאספו מ-OpenStreetMap ומוויקיפדיה.`}
+function setCity(c){draft.city=c;$("#wCity").value=c.name;$("#wCityNote").textContent=cityNote(c);$$("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.preset===c.id));closeCombo()}
+let comboT=null,comboRes=[],comboIdx=-1;
+function closeCombo(){const l=$("#wCityList");if(!l)return;l.hidden=true;$("#wCity").setAttribute("aria-expanded","false");$("#wCity").removeAttribute("aria-activedescendant");comboIdx=-1}
+function drawCombo(){const l=$("#wCityList");l.innerHTML=comboRes.length?comboRes.map((c,i)=>`<li role="option" id="co${i}" data-i="${i}" aria-selected="${i===comboIdx}">${esc(c.name)}<span class="muted small"> · ${esc(c.verified?"עיר מאומתת ✓":(c.full||c.country||""))}</span></li>`).join(""):`<li class="muted" role="option" aria-disabled="true">לא נמצאו ערים. נסו לכתוב באנגלית.</li>`;
+  l.hidden=false;$("#wCity").setAttribute("aria-expanded","true");if(comboIdx>=0)$("#wCity").setAttribute("aria-activedescendant","co"+comboIdx)}
+function bindCombo(){const inp=$("#wCity");
+  $$("[data-preset]").forEach(b=>b.onclick=()=>setCity(PRESETS.find(c=>c.id===b.dataset.preset)));
+  inp.oninput=()=>{clearTimeout(comboT);const q=inp.value.trim();draft.city={...draft.city,_dirty:true};if(q.length<2){closeCombo();return}
+    $("#wCityNote").textContent="מחפש…";comboT=setTimeout(async()=>{try{comboRes=await geocode(q);comboIdx=-1;drawCombo();$("#wCityNote").textContent=comboRes.length?`נמצאו ${comboRes.length} תוצאות. בחרו אחת מהרשימה.`:"לא נמצאו ערים."}catch(e){$("#wCityNote").textContent="החיפוש לא זמין כרגע. אפשר לבחור אחת מהערים המוכרות."}},650)};
+  inp.onkeydown=e=>{const l=$("#wCityList");if(l.hidden)return;
+    if(e.key==="ArrowDown"){e.preventDefault();comboIdx=Math.min(comboRes.length-1,comboIdx+1);drawCombo()}
+    else if(e.key==="ArrowUp"){e.preventDefault();comboIdx=Math.max(0,comboIdx-1);drawCombo()}
+    else if(e.key==="Enter"&&comboIdx>=0){e.preventDefault();setCity(comboRes[comboIdx])}
+    else if(e.key==="Escape"){closeCombo()}};
+  $("#wCityList").onmousedown=e=>{const li=e.target.closest("[data-i]");if(li){e.preventDefault();setCity(comboRes[+li.dataset.i])}};
+  inp.onblur=()=>setTimeout(closeCombo,150);
 }
 function focusWiz(){const h=$("#wh");if(h){h.tabIndex=-1;h.focus()}}
 function readStep(){
   if(wStep===0){draft.start=$("#wStart").value;draft.end=$("#wEnd").value}
   if(wStep===1)draft.interests=$$('input[name=wi]:checked').map(i=>i.value);
-  if(wStep===2)draft.cuisines=$$('input[name=wc]:checked').map(i=>i.value);
+  if(wStep===2){draft.cuisines=$$('input[name=wc]:checked').map(i=>i.value);draft.kosher=!!$("#wKosher")?.checked}
   if(wStep===3){draft.pace=($('input[name=wp]:checked')||{}).value||"normal";draft.budget=($('input[name=wb]:checked')||{}).value||"2"}
 }
-function wNext(){
+async function wNext(){
   readStep();const err=$("#wErr");err.textContent="";
   if(wStep===0){
+    if(draft.city._dirty){err.textContent="בחרו עיר מתוך הרשימה שנפתחת, או אחת מהערים המוכרות.";$("#wCity").focus();return}
     if(!draft.start||!draft.end){err.textContent="בחרו גם יום נחיתה וגם יום חזרה.";($("#wStart").value?$("#wEnd"):$("#wStart")).focus();return}
     if(draft.end<draft.start){err.textContent="יום החזרה צריך להיות אחרי יום הנחיתה.";$("#wEnd").focus();return}
     const n=(new Date(draft.end)-new Date(draft.start))/864e5+1;if(n>21){err.textContent=`בחרתם ${n} ימים. אפשר לתכנן עד 21 ימים.`;$("#wEnd").focus();return}
   }
   if(wStep===1&&!draft.interests.length){err.textContent="בחרו לפחות דבר אחד שמעניין אתכם.";return}
   if(wStep<STEPS-1){wStep++;renderWizard(true);focusWiz();return}
-  S0.prefs=draft;buildAll();$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();
+  return wBuild();
+}
+async function wBuild(){ // also the "try again" button on the loading screen, where the form is gone
+  const city=draft.city;
+  try{await loadCity(city)}catch(e){showLoader(city,0,cityError(e));$("#ldRetry").onclick=()=>wBuild();$("#ldBack").onclick=()=>{wStep=0;renderWizard(true);focusWiz()};$("#ldRetry").focus();return}
+  if(S0.prefs&&S0.prefs.city?.id!==city.id){S0.notes={};S0.moods={}}
+  S0.prefs=draft;buildAll();$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();renderExploreControls();
   $("#ticket").scrollIntoView({behavior:"smooth"});toast(`המסלול מוכן: ${dayList().length} ימים`);
   const h=$(".day-card h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
@@ -1245,7 +1518,7 @@ function renderTicket(){
   const today=new Date();today.setHours(12,0,0,0);const until=Math.round((new Date(P().start+"T12:00:00")-today)/864e5);
   const stub=until>0?`<span class="big">${until}</span><span>ימים לטיסה</span>`:until>-days.length?`<span class="big">${-until+1}</span><span>יום ${-until+1} בטיול</span>`:`<span class="big">✓</span><span>הטיול הסתיים</span>`;
   $("#ticket").innerHTML=`<div class="ticket-main">
-    <div class="route"><div class="code">TLV<small>תל אביב</small></div><div class="flightline" aria-hidden="true"></div><div class="code">NYC<small>ניו יורק</small></div></div>
+    <div class="route"><div class="code">TLV<small>תל אביב</small></div><div class="flightline" aria-hidden="true"></div><div class="code" style="${CITY.code?"":"font-size:clamp(1.6rem,4.5vw,2.6rem)"}"><bdi>${esc(CITY.code||CITY.name)}</bdi><small>${esc(CITY.code?CITY.name:CITY.country||"")}</small></div></div>
     <div class="stats">
       <div class="stat"><b>${fmtShort(P().start)} עד ${fmtShort(P().end)}</b><span>תאריכים</span></div>
       <div class="stat"><b>${days.length}</b><span>ימים</span></div>
@@ -1264,7 +1537,8 @@ function renderDay(){
   const stops=tl.map((s,j)=>{
     const p=s.p,meal=MEALS.includes(s.kind);
     const chips=[];
-    if(p.type==="food"){chips.push(`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)}</span>`);if(P().cuisines.includes(p.cuisine))chips.push(`<span class="chip match">מתאים לטעם שלך</span>`)}
+    if(p.type==="food"){chips.push(`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)}</span>`:""}`);if(P().cuisines.includes(p.cuisine))chips.push(`<span class="chip match">מתאים לטעם שלך</span>`)}
+    if(p.famous)chips.push(`<span class="chip">מהמפורסמים בעיר</span>`);if(p.kosher)chips.push(`<span class="chip match">כשר לפי OSM</span>`);
     if(p.tags&&p.tags.includes("hidden"))chips.push(`<span class="chip gem">פנינה נסתרת</span>`);
     if(p.indoor&&p.type==="sight")chips.push(`<span class="chip">בפנים</span>`);
     chips.push(`<span class="chip">כ-${p.dur} דק'</span>`);
@@ -1272,9 +1546,9 @@ function renderDay(){
     return `${hop?`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div>${hop}</li>`:""}
     <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""}" style="--c:var(${c})" draggable="true" data-j="${j}" data-id="${p.id}">
       <div class="t">${hm(s.start)}</div><div class="rail"><span class="station" aria-hidden="true"></span></div>
-      <div class="body"><div class="kind">${KIND[s.kind]}</div>
-        <h3 class="name"><button data-detail="${p.id}" aria-label="פרטים על ${esc(p.name)}">${esc(p.name)}</button></h3>
-        <p class="desc">${esc(p.desc)}</p><div class="chipset">${chips.join("")}</div>
+      <div class="body${p.img?" has-img":""}">${p.img?`<img class="thumb" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="kind">${KIND[s.kind]}</div>
+        <h3 class="name"><button data-detail="${p.id}" aria-label="פרטים על ${esc(p.name)}"><bdi>${esc(p.name)}</bdi></button></h3>
+        <p class="desc"${langAttr(p)}>${esc(p.desc)}</p><div class="chipset">${chips.join("")}</div>
         <div class="stop-actions">
           ${meal?`<button class="btn" data-decide="${j}">השווה מסעדות</button>`:""}
           ${s.kind!=="custom"?`<button class="btn" data-swap="${j}">החלף</button>`:""}
@@ -1303,7 +1577,7 @@ function renderPlan(){if(!S0.prefs){openWizard(false);return}renderTicket();rend
 let map=null,layer=null,markers={};
 function initMap(){
   if(typeof L==="undefined"){$("#map").innerHTML='<p style="padding:20px">המפה לא נטענה. המסלול עובד גם בלעדיה.</p>';return}
-  map=L.map("map",{scrollWheelZoom:false,zoomControl:true}).setView([40.74,-73.98],12);
+  map=L.map("map",{scrollWheelZoom:false,zoomControl:true}).setView([CITY.lat,CITY.lng],12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   layer=L.layerGroup().addTo(map);
 }
@@ -1347,11 +1621,12 @@ dlg.addEventListener("close",()=>{lastFocus&&lastFocus.focus&&lastFocus.focus()}
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 function detail(id){
   const p=byId(id);const used=Object.entries(S0.days).find(([d,v])=>v.slots.some(s=>s.id===id));
-  openDlg(p.name,`<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0">${esc(p.desc)}</p>
-    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)} (הערכה)</span>`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
+  openDlg(p.name,`${p.img?`<figure class="hero-img"><img src="${esc(p.img.src)}" alt="תמונה של ${esc(p.name)}"><figcaption>צילום: <bdi>${esc(p.img.by)}</bdi>, ${esc(p.img.lic)}, <a href="${esc(p.img.page)}" target="_blank" rel="noopener">Wikimedia Commons<span class="sr-only"> (נפתח בחלון חדש)</span></a></figcaption></figure>`:""}<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0"${langAttr(p)}>${esc(p.desc)}</p>
+    ${p.hours?`<p style="margin:0"><b>שעות פתיחה לפי OpenStreetMap:</b> <span dir="ltr" lang="en">${esc(p.hours)}</span><br><span class="small muted">ייתכן שלא מעודכן. כדאי לבדוק לפני שמגיעים.</span></p>`:""}
+    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)} (הערכה)</span>`:""}${p.kosher?'<span class="chip match">כשר לפי OSM</span>':""}`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
     ${used?`<p style="margin:0"><b>במסלול:</b> יום ${dayIndex(used[0])+1}</p>`:""}
-    <div class="row"><a class="btn ink" href="${gmapsSearch(p)}" target="_blank" rel="noopener">ביקורות ושעות פתיחה ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a></div>
-    <p class="small muted" style="margin:0">אין כאן דירוגים או שעות פתיחה, כי אין לנו מקור מאומת ועדכני. בדקו לפני שאתם מגיעים.</p>`);
+    <div class="row"><a class="btn ink" href="${gmapsSearch(p)}" target="_blank" rel="noopener">ביקורות ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a>${p.wiki?`<a class="btn" href="${esc(p.wiki)}" target="_blank" rel="noopener">ויקיפדיה<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}${p.web&&/^https?:\/\//.test(p.web)?`<a class="btn" href="${esc(p.web)}" target="_blank" rel="noopener">אתר המקום<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}</div>
+    <p class="small muted" style="margin:0">${CITY.verified?"אין כאן דירוגים, כי אין לנו מקור מאומת ועדכני.":"המידע מ-OpenStreetMap ומוויקיפדיה (CC BY-SA). אין כאן דירוגים, כי במאגר הפתוח אין כאלה."} בדקו לפני שאתם מגיעים.</p>`);
 }
 function decide(j){
   const d=S0.cur,sl=S0.days[d].slots,s=sl[j];const kind=MEALS.includes(s.kind)?s.kind:"dinner";
@@ -1360,9 +1635,9 @@ function decide(j){
   const opts=PLACES.filter(p=>p.type==="food"&&p.meals.includes(kind)&&!used.has(p.id)).map(p=>({p,sc:scoreFood(p,from)})).sort((a,b)=>b.sc.total-a.sc.total).slice(0,3);
   if(!opts.length){toast("אין עוד מסעדות במאגר שמתאימות לארוחה הזו");return}
   openDlg(`איפה אוכלים? ${KIND[kind]}, יום ${dayIndex(d)+1}`,`<p style="margin:0" class="muted">שלוש האפשרויות הכי מתאימות לך, ליד ${esc(from.name)}. ככה מחושבת ההתאמה: סוג האוכל שאתה אוהב (עד 45), המרחק מהעצירה הקודמת (עד 35) והתקציב (20).</p>
-    ${opts.map((o,k)=>`<div class="option ${k===0?"best":""}"><div class="row" style="justify-content:space-between"><h3>${esc(o.p.name)}${o.p.id===s.id?' <span class="chip">כרגע במסלול</span>':""}</h3><span class="chip">${CUISINES[o.p.cuisine]} · ${"$".repeat(o.p.price)}</span></div>
+    ${opts.map((o,k)=>`<div class="option ${k===0?"best":""}"><div class="row" style="justify-content:space-between"><h3>${esc(o.p.name)}${o.p.id===s.id?' <span class="chip">כרגע במסלול</span>':""}</h3><span class="chip">${CUISINES[o.p.cuisine]}${price(o.p)?" · "+price(o.p):""}</span></div>
       <div class="score"><b>${o.sc.total}%</b><div class="bar" aria-hidden="true"><i style="width:${o.sc.total}%"></i></div></div>
-      <ul class="why-list"><li>${P().cuisines.includes(o.p.cuisine)?"✓ סוג אוכל שסימנת":"סוג אוכל שלא סימנת"}</li><li>${o.sc.k.toFixed(1)} ק"מ מהעצירה הקודמת</li><li>${o.sc.budget?"✓ בתקציב שבחרת":"מעל התקציב שבחרת"}</li></ul>
+      <ul class="why-list"><li>${P().cuisines.includes(o.p.cuisine)?"✓ סוג אוכל שסימנת":"סוג אוכל שלא סימנת"}</li><li>${o.sc.k.toFixed(1)} ק"מ מהעצירה הקודמת</li><li>${o.p.price==null?"מחיר לא ידוע (אין מידע במאגר הפתוח)":o.sc.budget?"✓ בתקציב שבחרת":"מעל התקציב שבחרת"}</li></ul>
       <p style="margin:0">${esc(o.p.desc)}</p>
       <div class="row">${o.p.id!==s.id?`<button class="btn cab sm" data-pick="${o.p.id}">בחר את ${esc(o.p.name)}</button>`:""}<a class="btn sm" href="${gmapsSearch(o.p)}" target="_blank" rel="noopener">ביקורות<span class="sr-only"> על ${esc(o.p.name)}, נפתח בחלון חדש</span></a></div></div>`).join("")}`);
   $$("#dlgBody [data-pick]").forEach(b=>b.onclick=()=>{const before=snapshot();sl[j]={kind:s.kind,id:b.dataset.pick};save();dlg.close();renderPlan();undoable(`${byId(b.dataset.pick).name} נכנסה למסלול`,before)});
@@ -1394,7 +1669,7 @@ function shareUrl(){const data={p:S0.prefs,d:Object.fromEntries(Object.entries(S
   return location.href.split("#")[0]+"#trip="+btoa(unescape(encodeURIComponent(JSON.stringify(data))))}
 const KABBR=Object.fromEntries(Object.keys(KIND).map(k=>[k[0]+k.slice(1,3),k]));
 function parseShare(){const m=location.hash.match(/#trip=(.+)/);if(!m)return null;try{const data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-  const days={};for(const[k,[area,r,sl]]of Object.entries(data.d))days[k]={area,rainy:!!r,slots:sl.map(x=>{const[a,id]=x.split(":");return{kind:KABBR[a]||"custom",id}}).filter(s=>byId(s.id))};return{prefs:data.p,days}}catch(e){return null}}
+  const days={};for(const[k,[area,r,sl]]of Object.entries(data.d))days[k]={area,rainy:!!r,slots:sl.map(x=>{const[a,id]=x.split(":");return{kind:KABBR[a]||"custom",id}})};return{prefs:data.p,days}}catch(e){return null}}
 function shareText(){return "המסלול שלי לניו יורק ✈️\n"+dayList().map((d,i)=>`\nיום ${i+1}, ${fmtLong(d)} (${AREAS[S0.days[d].area].name})\n`+timeline(S0.days[d].slots).map(s=>`${hm(s.start)}  ${s.p.name}`).join("\n")).join("\n")}
 $("#shareBtn").onclick=()=>{
   openDlg("שיתוף המסלול",`<p style="margin:0">שלחו לחברים את המסלול כטקסט, או כקישור שפותח את אותו מסלול בדיוק.</p>
@@ -1434,9 +1709,9 @@ function renderExplore(){
   const list=PLACES.filter(p=>(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
   $("#exCount").textContent=`${list.length} מקומות`;
   const days=dayList(),inPlan=usedSet(null);
-  $("#exGrid").innerHTML=list.map(p=>`<article class="place"><div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
-    <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
-    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)}</span>`:p.type==="evening"?`<span class="chip">בלילה</span>`:(p.tags||[]).slice(0,2).map(t=>`<span class="chip ${t==="hidden"?"gem":""}">${INTERESTS[t]}</span>`).join("")}${inPlan.has(p.id)?'<span class="chip match">כבר במסלול</span>':""}</div>
+  $("#exGrid").innerHTML=list.map(p=>`<article class="place">${p.img?`<img class="pimg" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
+    <h3><bdi>${esc(p.name)}</bdi></h3><p${langAttr(p)}>${esc(p.desc)}</p>
+    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)}</span>`:""}`:p.type==="evening"?`<span class="chip">בלילה</span>`:(p.tags||[]).slice(0,2).map(t=>`<span class="chip ${t==="hidden"?"gem":""}">${INTERESTS[t]}</span>`).join("")}${inPlan.has(p.id)?'<span class="chip match">כבר במסלול</span>':""}</div>
     ${days.length?`<div class="row"><label class="sr-only" for="ad-${p.id}">לאיזה יום להוסיף את ${esc(p.name)}</label><select class="input" id="ad-${p.id}" style="width:auto;min-height:36px;padding:4px 8px">${days.map((d,i)=>`<option value="${d}" ${d===S0.cur?"selected":""}>יום ${i+1}</option>`).join("")}</select><button class="btn sm ink" data-add="${p.id}">הוסף ליום</button></div>`:`<p class="small muted">בנו מסלול כדי להוסיף מקומות.</p>`}
   </article>`).join("")||`<div class="empty-state">לא נמצאו מקומות. נסו מילה אחרת או הסירו סינון.</div>`;
 }
@@ -1471,11 +1746,11 @@ $("#journal").addEventListener("change",async e=>{const d=e.target.dataset.photo
 
 /* ================= PREP ================= */
 function renderPrep(){
-  const all=PREP.flatMap(g=>g.items),done=all.filter(x=>S0.checks[x]).length;
+  const PREP=prepGroups(),LINKS=prepLinks();const all=PREP.flatMap(g=>g.items),done=all.filter(x=>S0.checks[x]).length;
   $("#prep").innerHTML=PREP.map((g,gi)=>`<section class="box" aria-labelledby="pg${gi}"><h3 id="pg${gi}">${g.t}</h3><ul class="checks">${g.items.map(it=>`<li><label><input type="checkbox" data-check="${esc(it)}" ${S0.checks[it]?"checked":""}><span>${esc(it)}</span></label></li>`).join("")}</ul></section>`).join("")+
    `<section class="box" aria-labelledby="pgp"><h3 id="pgp">ההתקדמות שלך</h3><p style="margin:8px 0 0"><b>${done}</b> מתוך ${all.length} משימות</p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}" aria-label="משימות שהושלמו"><i style="width:${Math.round(done/all.length*100)}%"></i></div>
-   <h3 style="margin-top:20px">קישורים רשמיים</h3><ul class="links">${LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}<span class="sr-only"> (נפתח בחלון חדש)</span></a></li>`).join("")}</ul>
-   <p class="small muted">אפריל בניו יורק הוא אביב הפכפך: ימים נעימים לצד ימים קרירים וגשומים. בדקו תחזית שבוע לפני הטיסה.</p></section>`;
+   <h3 style="margin-top:20px">קישורים שימושיים</h3><ul class="links">${LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}<span class="sr-only"> (נפתח בחלון חדש)</span></a></li>`).join("")}</ul>
+   <p class="small muted">בדקו תחזית מזג אוויר שבוע לפני הטיסה, ועדכנו את המזוודה בהתאם.</p></section>`;
 }
 $("#prep").addEventListener("change",e=>{const k=e.target.dataset.check;if(k===undefined)return;S0.checks[k]=e.target.checked;save();const pos=document.activeElement?.dataset.check;renderPrep();if(pos)document.querySelector(`[data-check="${CSS.escape(pos)}"]`)?.focus()});
 
@@ -1488,12 +1763,23 @@ function applyTheme(){const dark=S0.theme?S0.theme==="dark":matchMedia("(prefers
 $("#themeBtn").onclick=()=>{S0.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save();applyTheme();renderMap()};
 
 /* ================= BOOT ================= */
-applyTheme();initMap();renderExploreControls();
-const shared=parseShare();
-if(shared){$("#shareBanner").hidden=false;
-  $("#importShared").onclick=()=>{S0.prefs=shared.prefs;S0.days=shared.days;S0.cur=Object.keys(shared.days)[0];save();history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true;$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();toast("המסלול ששותף נטען")};
-  $("#dismissShared").onclick=()=>{history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true}}
-if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];$("#planner").hidden=false;renderPlan()}else openWizard(false);
+applyTheme();
+(async()=>{
+  const c0=S0.prefs?.city||NYC_CITY;
+  let bootErr=null;try{await loadCity(c0,{quiet:false})}catch(e){bootErr=e;PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY}
+  // the city's data was refreshed and the saved plan points at places that are gone: rebuild it
+  if(!bootErr){const ids=Object.values(S0.days).flatMap(d=>d.slots.map(s=>s.id));if(S0.prefs&&ids.length&&ids.some(id=>!byId(id))){buildAll();setTimeout(()=>toast("נתוני העיר עודכנו, אז המסלול נבנה מחדש"),400)}}
+  initMap();renderExploreControls();
+  const shared=parseShare();
+  if(shared){$("#shareBanner").hidden=false;
+    $("#importShared").onclick=async()=>{const c=shared.prefs.city||NYC_CITY;try{await loadCity(c)}catch(e){toast(cityError(e));return}
+      for(const d of Object.values(shared.days))d.slots=d.slots.filter(s=>byId(s.id));
+      S0.prefs={...shared.prefs,city:c};S0.days=shared.days;S0.cur=Object.keys(shared.days)[0];save();history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true;$("#wizard").hidden=true;$("#planner").hidden=false;renderExploreControls();renderPlan();toast("המסלול ששותף נטען")};
+    $("#dismissShared").onclick=()=>{history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true}}
+  if(bootErr){showLoader(c0,0,cityError(bootErr)+" המסלול שלך שמור ולא נמחק.");$("#ldRetry").onclick=()=>location.reload();$("#ldBack").onclick=()=>openWizard(true);$("#ldRetry").focus();return}
+  if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()}else openWizard(false);
+
+})();
 </script>
 </body>
 </html>
