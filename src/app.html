@@ -503,11 +503,13 @@ function classify(t){
   if(tr==="attraction")return{tags:["landmarks"],dur:45,indoor:false,kind:"אטרקציה"};
   return null;
 }
+const latinOrHe=x=>!!x&&/^[\p{Script=Latin}\p{Script=Hebrew}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(x);
+const readable=t=>t["name:he"]||(latinOrHe(t.name)?t.name:t["name:en"]||t.name);
 const pt=e=>e.lat!=null?{lat:e.lat,lng:e.lon}:e.center?{lat:e.center.lat,lng:e.center.lon}:null;
 async function wikidata(ids){const out={},batches=[];for(let i=0;i<ids.length;i+=50)batches.push(ids.slice(i,i+50));
-  const one=async b=>{let j;try{j=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|labels&languages=he|en&ids=${b.join("|")}`)}catch(e){return}
+  const one=async b=>{let j;try{j=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|labels|descriptions&languages=he|en&ids=${b.join("|")}`)}catch(e){return}
     for(const[id,e]of Object.entries(j.entities||{})){if(!e.sitelinks)continue;const sl=e.sitelinks;
-      out[id]={n:Object.keys(sl).filter(k=>/wiki$/.test(k)&&!/^(commons|species|meta|mediawiki|wikidata|sources)wiki$/.test(k)).length,he:e.labels?.he?.value,en:e.labels?.en?.value,hew:sl.hewiki?.title,enw:sl.enwiki?.title}}};
+      out[id]={n:Object.keys(sl).filter(k=>/wiki$/.test(k)&&!/^(commons|species|meta|mediawiki|wikidata|sources)wiki$/.test(k)).length,he:e.labels?.he?.value,en:e.labels?.en?.value,hew:sl.hewiki?.title,enw:sl.enwiki?.title,person:/\(\d{3,4}\s*[–-]\s*\d{3,4}\)|\b(born|politician|president|painter|writer|poet|composer|general|emperor|king|queen|philosopher|scientist|actor|singer|saint)\b/i.test(e.descriptions?.en?.value||"")}}};
   for(let i=0;i<batches.length;i+=3)await Promise.all(batches.slice(i,i+3).map(one)); // 3 at a time, polite to Wikimedia
   return out}
 async function extracts(lang,titles){const out={};
@@ -574,7 +576,7 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   const data=await overpass(q);
   const hoods=[],raw=[],seen=new Set();
   for(const e of data.elements||[]){const t=e.tags||{},p=pt(e);if(!p)continue;
-    if(t.place){hoods.push({...p,name:t["name:he"]||t.name});continue}
+    if(t.place){hoods.push({...p,name:readable(t),rank:{suburb:0,quarter:1,neighbourhood:2}[t.place]??2,ok:latinOrHe(readable(t))});continue}
     const cl=classify(t);if(!cl||!t.name)continue;
     const key=t.wikidata||t.name;if(seen.has(key))continue;seen.add(key);
     raw.push({...p,t,cl,id:e.type[0]+e.id})}
@@ -582,21 +584,21 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   step(1);
   const ids=[...new Set(raw.map(r=>r.t.wikidata).filter(x=>/^Q\d+$/.test(x||"")))].slice(0,2500);
   const wd=ids.length?await wikidata(ids):{};
-  for(const r of raw){const w=wd[r.t.wikidata];r.w=w;r.pop=w?w.n:0;
+  for(const r of raw){let w=wd[r.t.wikidata];if(w&&w.person&&["memorial","monument"].includes(r.t.historic))w=null;r.w=w;r.pop=w?w.n:0;
     r.score=r.pop+(r.t.tourism==="museum"?6:0)+(w?3:0)+(["viewpoint","marketplace","zoo","aquarium"].includes(r.t.tourism||r.t.amenity)?4:0)}
   const keep=[];for(const r of raw.filter(r=>r.pop>0||["museum","viewpoint","zoo","aquarium"].includes(r.t.tourism)||r.t.amenity==="marketplace").sort((a,b)=>b.score-a.score)){
     if(keep.length>=140)break;if(keep.some(k=>km(k,r)<0.18))continue;keep.push(r)} // one stop per spot: no "Louvre" and then "Louvre Pyramid"
   // neighbourhoods: cluster the top places, name each cluster after the closest neighbourhood
   const top=keep.slice(0,90),k=Math.max(3,Math.min(8,Math.round(top.length/7)));
   const cents=kmeans(top,k);const used={};
-  const areas={};cents.forEach((c,i)=>{const h=hoods.slice().sort((a,b)=>km(c,a)-km(c,b))[0];let nm=h?h.name:`אזור ${i+1}`;if(used[nm])nm+=` ${++used[nm]}`;else used[nm]=1;areas["a"+i]={name:nm,c:LINE_COLORS[i%LINE_COLORS.length],lat:c.lat,lng:c.lng}});
+  const areas={};cents.forEach((c,i)=>{const h=hoods.slice().sort((a,b)=>(km(c,a)+a.rank*.6+(a.ok?0:3))-(km(c,b)+b.rank*.6+(b.ok?0:3)))[0];let nm=h?h.name:`אזור ${i+1}`;if(used[nm])nm+=` ${++used[nm]}`;else used[nm]=1;areas["a"+i]={name:nm,c:LINE_COLORS[i%LINE_COLORS.length],lat:c.lat,lng:c.lng}});
   const nearestArea=p=>Object.entries(areas).sort((a,b)=>km(a[1],p)-km(b[1],p))[0][0];
   step(2);
   const heT=keep.filter(r=>r.w?.hew).slice(0,80).map(r=>r.w.hew),enT=keep.filter(r=>!r.w?.hew&&r.w?.enw).slice(0,80).map(r=>r.w.enw);
   let he={},en={};try{he=heT.length?await extracts("he",heT):{}}catch(e){}try{en=enT.length?await extracts("en",enT):{}}catch(e){}
   const famousCut=keep[Math.min(9,keep.length-1)].score;
   const places=keep.map(r=>{const t=r.t,w=r.w,area=nearestArea(r);
-    const name=w?.he||t["name:he"]||w?.en||t["name:en"]||t.name;
+    const name=w?.he||t["name:he"]||w?.en||readable(t);
     let desc,lang="he";const tidy=x=>x.replace(/\s*ⓘ/g,"").replace(/\([^()]*:\s*\)/g,"").replace(/\(\s*\)/g,"").replace(/\s+([,.])/g,"$1").replace(/\s+/g," ");
     if(w?.hew&&he[w.hew]){desc=cut(tidy(he[w.hew]),240)}else if(w?.enw&&en[w.enw]){desc=cut(tidy(en[w.enw]),240);lang="en"}else desc=`${r.cl.kind} באזור ${areas[area].name}.`;
     const tags=[...r.cl.tags];if((r.pop>0&&r.pop<=12)||(!w&&t.tourism==="viewpoint"))tags.push("hidden");
@@ -613,13 +615,13 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
     const area=nearestArea(p),a=t.amenity,c=(t.cuisine||"").toLowerCase();
     const kosher=/^(yes|only)$/.test(t["diet:kosher"]||""),vegan=/^(yes|only)$/.test(t["diet:vegan"]||"");
     const chain=!!(t.brand||t["brand:wikidata"]); // Starbucks and friends: well tagged in OSM, but not why people travel
-    const q=(t.wikidata&&!chain?2:0)+(t.website||t["contact:website"]?1:0)+(t.opening_hours?1:0)+(c?1:0)+(t["name:en"]?1:0)+(kosher?2:0)-(chain?6:0);
+    const q=(t.wikidata&&!chain?2:0)+(t.website||t["contact:website"]?1:0)+(t.opening_hours?1:0)+(c?1:0)+(t["name:en"]?(latinOrHe(t.name)?1:3):0)+(kosher?2:0)-(chain?6:0);
     let o;
     if(a==="bar"||a==="pub"||a==="theatre"){o={type:"evening",tags:["nightlife"],dur:a==="theatre"?150:90,kindLabel:a==="theatre"?"תיאטרון":a==="pub"?"פאב":"בר"}}
     else{let cu=a==="cafe"?"cafe":a==="fast_food"?"street":"local";for(const[re,k]of CUI_MAP)if(re.test(c)){cu=k;break}if(vegan&&cu==="local")cu="veg";
       const meals=a==="cafe"?["breakfast","lunch"]:a==="fast_food"?["lunch"]:["lunch","dinner"];
       o={type:"food",meals,cuisine:cu,price:null,dur:meals.includes("dinner")?90:60,kosher,kindLabel:a==="cafe"?"בית קפה":a==="fast_food"?"אוכל מהיר":"מסעדה"}}
-    (byArea[area]=byArea[area]||[]).push({id:e.type[0]+e.id,name:t["name:he"]||t.name,en:t["name:en"]||t.name,lat:p.lat,lng:p.lng,area,indoor:true,q,hours:t.opening_hours||null,web:t.website||t["contact:website"]||null,lang:"he",...o})}
+    (byArea[area]=byArea[area]||[]).push({id:e.type[0]+e.id,name:readable(t),en:t["name:en"]||t.name,lat:p.lat,lng:p.lng,area,indoor:true,q,hours:t.opening_hours||null,web:t.website||t["contact:website"]||null,lang:"he",...o})}
   const food=[];for(const list of Object.values(byArea)){list.sort((a,b)=>b.q-a.q);
     const pickT=(fn,n)=>list.filter(fn).slice(0,n);
     const chosen=new Set([...pickT(x=>x.type==="food"&&x.meals.includes("dinner"),26),...pickT(x=>x.type==="food"&&x.meals.includes("breakfast"),8),...pickT(x=>x.type==="food"&&x.kosher,10),...pickT(x=>x.type==="evening",6)]);
@@ -627,7 +629,7 @@ node["place"~"^(suburb|neighbourhood|quarter)$"]["name"];
   step(5);
   return{city,areas,places:places.concat(food),at:Date.now(),v:CITY_V};
 }
-const CITY_V=5; // bump when fetchCity changes, so cached cities are rebuilt
+const CITY_V=6; // bump when fetchCity changes, so cached cities are rebuilt
 const CityDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-cities",1);r.onupgradeneeded=()=>r.result.createObjectStore("c",{keyPath:"id"});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
   async get(id){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async put(o){try{const db=await this.open();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put(o);t.oncomplete=res;t.onerror=res})}catch(e){}}};
