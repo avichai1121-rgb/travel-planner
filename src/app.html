@@ -829,8 +829,11 @@ async function wNext(){
   }
   if(wStep===1&&!draft.interests.length){err.textContent="בחרו לפחות דבר אחד שמעניין אתכם.";return}
   if(wStep<STEPS-1){wStep++;renderWizard(true);focusWiz();return}
+  return wBuild();
+}
+async function wBuild(){ // also the "try again" button on the loading screen, where the form is gone
   const city=draft.city;
-  try{await loadCity(city)}catch(e){showLoader(city,0,cityError(e));$("#ldRetry").onclick=()=>wNext();$("#ldBack").onclick=()=>{wStep=0;renderWizard(true);focusWiz()};$("#ldRetry").focus();return}
+  try{await loadCity(city)}catch(e){showLoader(city,0,cityError(e));$("#ldRetry").onclick=()=>wBuild();$("#ldBack").onclick=()=>{wStep=0;renderWizard(true);focusWiz()};$("#ldRetry").focus();return}
   if(S0.prefs&&S0.prefs.city?.id!==city.id){S0.notes={};S0.moods={}}
   S0.prefs=draft;buildAll();$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();renderExploreControls();
   $("#ticket").scrollIntoView({behavior:"smooth"});toast(`המסלול מוכן: ${dayList().length} ימים`);
