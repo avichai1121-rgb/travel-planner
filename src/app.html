@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Travel Planner · ניו יורק</title>
+<!--LEAFLET_CSS-->
+<style>
+/* ============ Tokens ============ */
+:root{
+  --tile:#F4F6F7; --surface:#FFFFFF; --ink:#18212B; --ink-2:#47525E; --rule:#D5DBE0;
+  --sign:#18212B; --sign-ink:#FFFFFF; --cab:#FFC20E; --cab-ink:#18212B; --focus:#1F6FB2;
+  --ok:#1E7A46; --warn:#9A3412; --danger:#A3123A;
+  --l1:#D0391B; --l2:#1F6FB2; --l3:#1E7D45; --l4:#6C3FB0; --l5:#B8336A; --l6:#00766F; --l7:#A35200;
+  --r-s:6px; --r-m:12px; --r-pill:999px;
+  --shadow:0 1px 0 var(--rule);
+  --font:"Helvetica Neue",Helvetica,Arial,"Arial Hebrew","Noto Sans Hebrew",system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --tile:#0F151B; --surface:#18212B; --ink:#EEF2F5; --ink-2:#AAB6C2; --rule:#2C3A47;
+  --sign:#05090D; --focus:#7DB7F0; --ok:#5CC98A; --warn:#F3A56B; --danger:#FF7A9A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--tile);color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:-9999px;top:8px;background:var(--cab);color:var(--cab-ink);padding:10px 14px;border-radius:var(--r-s);z-index:2000;font-weight:700}
+.skip:focus{inset-inline-start:8px}
+[hidden]{display:none!important}
+
+/* ============ Sign band (header) ============ */
+.sign{background:var(--sign);color:var(--sign-ink);border-bottom:6px solid var(--cab)}
+.sign-in{max-width:1320px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.01em;margin-inline-end:auto}
+.brand-dot{width:30px;height:30px;border-radius:50%;background:var(--cab);color:var(--cab-ink);display:grid;place-items:center;font-size:1rem}
+.sign-rule{height:2px;background:rgba(255,255,255,.85);margin-top:12px;max-width:1320px;margin-inline:auto}
+.tabs{display:flex;gap:4px;max-width:1320px;margin:0 auto;padding:0 20px;overflow-x:auto}
+.tab{background:none;border:0;color:#C9D2DA;padding:12px 14px 14px;cursor:pointer;font-weight:700;border-bottom:4px solid transparent;white-space:nowrap;min-height:48px}
+.tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--cab)}
+.tab:hover{color:#fff}
+.icon-btn{background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:var(--r-pill);min-height:40px;padding:6px 14px;cursor:pointer;font-weight:600}
+.icon-btn:hover{border-color:#fff}
+
+/* ============ Layout ============ */
+main{max-width:1320px;margin:0 auto;padding:20px}
+.panel{display:none}
+.panel.active{display:block}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:700}
+.muted{color:var(--ink-2)}
+.small{font-size:.875rem}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--tile)}
+.btn.cab{background:var(--cab);border-color:var(--cab);color:var(--cab-ink)}
+.btn.cab:hover{filter:brightness(.95)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.ghost{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:.9rem;border-width:1.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ============ Ticket (trip summary) ============ */
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--surface);border-radius:var(--r-m);border:1px solid var(--rule);overflow:hidden;margin-bottom:20px}
+.ticket-main{padding:20px 24px;display:grid;gap:14px}
+.route{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.code{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.code small{display:block;font-size:.8rem;font-weight:600;color:var(--ink-2);letter-spacing:0;margin-top:4px}
+.flightline{flex:1;min-width:80px;height:2px;background:repeating-linear-gradient(90deg,var(--ink-2) 0 6px,transparent 6px 12px);position:relative}
+.flightline::after{content:"✈";position:absolute;top:50%;left:50%;transform:translate(-50%,-55%) scaleX(-1);background:var(--surface);padding:0 6px;font-size:1.2rem}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font-size:1.3rem;font-weight:800}
+.stat span{font-size:.85rem;color:var(--ink-2)}
+.ticket-stub{border-inline-start:2px dashed var(--rule);padding:20px 24px;display:grid;align-content:center;justify-items:center;gap:4px;min-width:170px;background:var(--cab);color:var(--cab-ink);position:relative}
+.ticket-stub .big{font-size:3rem;font-weight:800;line-height:1}
+.ticket-stub::before,.ticket-stub::after{content:"";position:absolute;inset-inline-start:-11px;width:20px;height:20px;border-radius:50%;background:var(--tile)}
+.ticket-stub::before{top:-10px}.ticket-stub::after{bottom:-10px}
+@media (max-width:640px){.ticket{grid-template-columns:1fr}.ticket-stub{border-inline-start:0;border-top:2px dashed var(--rule)}.ticket-stub::before,.ticket-stub::after{display:none}.code{font-size:2rem}}
+
+/* ============ Day bullets ============ */
+.lines{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+@media (max-width:700px){.lines{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.lines li{scroll-snap-align:start;flex:none}}
+.bullet{--c:var(--l1);display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--rule);border-radius:var(--r-pill);padding:4px 14px 4px 4px;cursor:pointer;min-height:48px;font-weight:600}
+[dir=rtl] .bullet{padding:4px 4px 4px 14px}
+.bullet .dot{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex:none}
+.bullet[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.bullet .when{display:block;font-size:.8rem;color:var(--ink-2);font-weight:500;line-height:1.2}
+.bullet .rain{font-size:.85rem}
+
+/* ============ Planner grid ============ */
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:980px){.plan-grid{grid-template-columns:1fr}}
+.map-wrap{position:sticky;top:16px}
+@media (max-width:980px){.map-wrap{position:static}}
+#map{height:min(72vh,640px);border-radius:var(--r-m);border:1px solid var(--rule);background:#dfe4e8}
+@media (max-width:980px){#map{height:360px}}
+[data-theme="dark"] .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--ink-2)}
+.map-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+
+/* ============ Line strip (itinerary) ============ */
+.day-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:18px 18px 8px}
+.day-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.day-head .dot{--c:var(--l1);width:52px;height:52px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:1.5rem;font-weight:800;flex:none}
+.day-title{flex:1;min-width:180px}
+.day-title p{margin:2px 0 0;color:var(--ink-2);font-size:.95rem}
+.day-tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.toggle[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.strip{list-style:none;margin:12px 0 0;padding:0;position:relative}
+.stop{--c:var(--l1);position:relative;display:grid;grid-template-columns:58px 28px 1fr;gap:0 10px;padding-bottom:4px}
+.stop .t{font-weight:800;font-variant-numeric:tabular-nums;padding-top:6px;text-align:end;font-size:1rem}
+.stop .rail{position:relative;display:flex;justify-content:center}
+.stop .rail::before{content:"";position:absolute;top:0;bottom:0;width:8px;background:var(--c);border-radius:4px}
+.stop:first-child .rail::before{top:14px}
+.stop:last-child .rail::before{bottom:calc(100% - 22px)}
+.stop .station{position:relative;z-index:1;margin-top:8px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:5px solid var(--c)}
+.stop.meal .station{border-radius:5px}
+.stop.evening .station{background:var(--c)}
+.stop .body{padding:4px 0 16px;min-width:0}
+.stop .kind{font-size:.85rem;font-weight:700;color:var(--ink-2)}
+.stop .name{font-size:1.15rem;font-weight:800;margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.stop .name button{all:unset;cursor:pointer;border-bottom:2px solid transparent}
+.stop .name button:hover{border-bottom-color:currentColor}
+.stop .name button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.stop .desc{margin:2px 0 4px;color:var(--ink-2)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chip{font-size:.8rem;font-weight:600;border:1px solid var(--rule);border-radius:var(--r-pill);padding:1px 9px;color:var(--ink-2);background:var(--tile)}
+.chip.match{border-color:var(--ok);color:var(--ok)}
+.chip.gem{border-color:var(--warn);color:var(--warn)}
+.stop-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stop-actions .btn{min-height:34px;padding:3px 11px;font-size:.85rem;border-width:1.5px}
+.hop{grid-column:3;font-size:.85rem;color:var(--ink-2);margin:-8px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hop a{color:var(--focus);font-weight:600}
+.stop.dragging{opacity:.4}
+.stop.drop-target .body{box-shadow:0 -3px 0 var(--cab) inset}
+.stop.hl .station{transform:scale(1.25)}
+.stop .station{transition:transform .15s}
+.empty-state{padding:28px;text-align:center;border:2px dashed var(--rule);border-radius:var(--r-m);color:var(--ink-2)}
+.day-notes{border-top:1px solid var(--rule);margin-top:4px;padding:10px 0}
+
+/* map markers */
+.mk{width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--c,#1F6FB2);display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#18212B;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk.on{transform:scale(1.3)}
+
+/* ============ Explore ============ */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 18px}
+.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.input,select.input,textarea.input{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--ink-2);border-radius:var(--r-s);background:var(--surface)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1.5px solid var(--rule);background:var(--surface);border-radius:var(--r-pill);padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.place{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:16px;display:flex;flex-direction:column;gap:6px}
+.place .area-tag{font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.place .area-tag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.place h3{font-size:1.05rem}
+.place p{margin:0;color:var(--ink-2);font-size:.95rem;flex:1}
+
+/* ============ Journal ============ */
+.journal{display:grid;gap:16px}
+.jday{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:18px;display:grid;gap:10px}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.mood{font-size:1.4rem;width:48px;height:48px;border-radius:50%;border:2px solid var(--rule);background:var(--surface);cursor:pointer}
+.mood[aria-pressed="true"]{border-color:var(--ink);background:var(--cab)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.photo{position:relative;aspect-ratio:1;border-radius:var(--r-s);overflow:hidden;background:var(--tile)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo button{position:absolute;top:4px;inset-inline-end:4px;background:rgba(24,33,43,.85);color:#fff;border:0;border-radius:var(--r-pill);min-width:32px;min-height:32px;cursor:pointer}
+.file-btn input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* ============ Prep ============ */
+.prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:18px}
+.checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--ink)}
+.checks input:checked+span{text-decoration:line-through;color:var(--ink-2)}
+.progress{height:8px;background:var(--tile);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.links{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.links a{font-weight:700;color:var(--focus)}
+
+/* ============ Wizard ============ */
+.wizard{max-width:820px;margin:10px auto 40px}
+.hero{padding:30px 0 10px}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800;letter-spacing:-.035em;line-height:.95}
+.hero .sub{font-size:1.15rem;color:var(--ink-2);max-width:56ch;margin:14px 0 0}
+.hero-lines{display:flex;gap:8px;margin:22px 0 0}
+.hero-lines span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:28px 0 14px;counter-reset:s}
+.steps li{flex:1;height:6px;border-radius:3px;background:var(--rule)}
+.steps li.done{background:var(--ink)}
+.wcard{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:24px}
+.wcard h2{margin-bottom:6px}
+.wcard .hint{color:var(--ink-2);margin:0 0 18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;flex-direction:column;gap:2px;border:2px solid var(--rule);border-radius:var(--r-m);padding:12px 14px;cursor:pointer;min-height:64px;background:var(--surface)}
+.choice span b{font-size:1rem}
+.choice span em{font-style:normal;font-size:.85rem;color:var(--ink-2)}
+.choice input:checked+span{border-color:var(--ink);background:var(--tile);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.choice input:checked+span::after{content:"✓";position:absolute;top:8px;inset-inline-end:12px;font-weight:800}
+.wnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.err{color:var(--danger);font-weight:700;min-height:1.6em;margin:10px 0 0}
+
+/* ============ Dialog ============ */
+dialog{border:0;border-radius:var(--r-m);padding:0;max-width:min(640px,94vw);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(15,21,27,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--rule)}
+.dlg-body{padding:18px 20px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+.option{border:2px solid var(--rule);border-radius:var(--r-m);padding:14px;display:grid;gap:6px}
+.option.best{border-color:var(--ok)}
+.score{display:flex;align-items:center;gap:10px}
+.score b{font-size:1.6rem;font-weight:800;min-width:3.2ch}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--tile);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.why-list{margin:0;padding-inline-start:18px;font-size:.9rem;color:var(--ink-2)}
+
+/* toast + banner */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:var(--r-pill);font-weight:600;z-index:3000;transition:transform .25s;max-width:92vw;display:flex;gap:12px;align-items:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast button{background:var(--cab);color:var(--cab-ink);border:0;border-radius:var(--r-pill);padding:4px 12px;font-weight:700;cursor:pointer;min-height:32px}
+.banner{background:var(--cab);color:var(--cab-ink);padding:12px 20px}
+.banner .in{max-width:1320px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);font-size:.85rem}
+
+/* print */
+@media print{
+  .sign,.tabs,.map-wrap,.day-tools,.stop-actions,.hop a,.lines,footer,.toast,.banner,#printHide{display:none!important}
+  body{background:#fff}.plan-grid{display:block}.day-card,.ticket{border:0}
+  .panel{display:none!important}#p-plan{display:block!important}
+  .print-all .day-card{break-inside:avoid;margin-bottom:20px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן</a>
+<div id="shareBanner" class="banner" hidden role="region" aria-label="מסלול ששותף איתך">
+  <div class="in"><strong>מישהו שיתף איתך מסלול לניו יורק.</strong>
+    <button class="btn ink sm" id="importShared">פתח את המסלול</button>
+    <button class="btn ghost sm" id="dismissShared">השאר את המסלול שלי</button></div>
+</div>
+
+<header class="sign">
+  <div class="sign-in">
+    <div class="brand"><span class="brand-dot" aria-hidden="true">✈</span><span>Travel Planner</span></div>
+    <button class="icon-btn" id="themeBtn" aria-pressed="false">מצב כהה</button>
+  </div>
+  <div class="sign-rule" aria-hidden="true"></div>
+  <nav class="tabs" role="tablist" aria-label="אזורי האתר">
+    <button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="true">המסלול</button>
+    <button class="tab" role="tab" id="t-explore" aria-controls="p-explore" aria-selected="false" tabindex="-1">גלה מקומות</button>
+    <button class="tab" role="tab" id="t-journal" aria-controls="p-journal" aria-selected="false" tabindex="-1">יומן הטיול</button>
+    <button class="tab" role="tab" id="t-prep" aria-controls="p-prep" aria-selected="false" tabindex="-1">לפני הטיסה</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- ===== PLAN ===== -->
+  <section class="panel active" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+    <div id="wizard" class="wizard" hidden></div>
+    <div id="planner" hidden>
+      <div class="ticket" id="ticket"></div>
+      <ul class="lines" id="lines" aria-label="בחירת יום"></ul>
+      <div class="plan-grid">
+        <div id="dayView"></div>
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="מפת ניו יורק עם עצירות היום. כל העצירות מופיעות גם ברשימה."></div>
+          <div class="map-legend" aria-hidden="true"><span><i style="border:3px solid var(--ink-2)"></i>אטרקציה</span><span><i style="border-radius:3px;border:3px solid var(--ink-2)"></i>אוכל</span><span><i style="background:var(--ink-2)"></i>בילוי בערב</span></div>
+          <div class="row" style="margin-top:12px" id="printHide">
+            <button class="btn sm" id="editTrip">שנה העדפות</button>
+            <button class="btn sm" id="shareBtn">שתף</button>
+            <button class="btn sm" id="icsBtn">הוסף ליומן</button>
+            <button class="btn sm" id="printBtn">שמור כ-PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXPLORE ===== -->
+  <section class="panel" id="p-explore" role="tabpanel" aria-labelledby="t-explore">
+    <h2>גלה מקומות</h2>
+    <p class="muted" style="margin:6px 0 0">כל המקומות במאגר. הוסיפו מה שמושך אתכם לאחד מימי הטיול.</p>
+    <div class="toolbar">
+      <div class="field" style="flex:1;min-width:220px"><label for="q">חיפוש</label><input class="input" id="q" type="search" placeholder="למשל: פיצה, מוזיאון, ברוקלין"></div>
+      <div class="field"><label for="areaF">שכונה</label><select class="input" id="areaF"></select></div>
+    </div>
+    <div class="filters" id="typeF" role="group" aria-label="סינון לפי סוג"></div>
+    <p class="small muted" id="exCount" aria-live="polite" style="margin:12px 0"></p>
+    <div class="grid" id="exGrid"></div>
+  </section>
+
+  <!-- ===== JOURNAL ===== -->
+  <section class="panel" id="p-journal" role="tabpanel" aria-labelledby="t-journal">
+    <h2>יומן הטיול</h2>
+    <p class="muted" style="margin:6px 0 16px">רושמים כל ערב מה היה, איך הרגשתם, ומעלים תמונות. הכל נשמר רק במכשיר הזה.</p>
+    <div class="journal" id="journal"></div>
+  </section>
+
+  <!-- ===== PREP ===== -->
+  <section class="panel" id="p-prep" role="tabpanel" aria-labelledby="t-prep">
+    <h2>לפני הטיסה</h2>
+    <p class="muted" style="margin:6px 0 16px">רשימה לסימון ומקורות רשמיים. כדאי לאמת כל דבר באתר הרשמי, כי הכללים משתנים.</p>
+    <div class="prep" id="prep"></div>
+  </section>
+</main>
+<footer>המפה: © OpenStreetMap contributors · Leaflet. המקומות נבחרו ידנית, בלי דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
+
+<!--LEAFLET_JS-->
+<script>
+"use strict";
+/* ================= DATA ================= */
+const AREAS={
+  up:{name:"אפטאון וסנטרל פארק",c:"--l3"}, harlem:{name:"הארלם",c:"--l7"}, mid:{name:"מידטאון",c:"--l2"},
+  west:{name:"צ'לסי והאדסון יארדס",c:"--l6"}, village:{name:"גריניץ' וילג' וסוהו",c:"--l4"},
+  les:{name:"לואר איסט סייד וצ'יינה טאון",c:"--l5"}, down:{name:"דאונטאון",c:"--l1"}, bk:{name:"ברוקלין",c:"--l7"}
+};
+const LINE_COLORS=["--l1","--l2","--l3","--l4","--l5","--l6","--l7"];
+const INTERESTS={landmarks:"אייקונים",museums:"מוזיאונים",nature:"פארקים",views:"תצפיות",shopping:"שכונות וקניות",hidden:"פנינים נסתרות",nightlife:"בילוי בלילה"};
+const INTEREST_HINT={landmarks:"פסל החירות, טיימס סקוור",museums:"המט, MoMA, הוויטני",nature:"סנטרל פארק, ההיי ליין",views:"שקיעה מגובה",shopping:"סוהו, וויליאמסבורג",hidden:"מה שתיירים מפספסים",nightlife:"ברודוויי, ג'אז, סטנדאפ"};
+const CUISINES={pizza:"פיצה",deli:"דלי ובייגל",asian:"אסייתי",italian:"איטלקי",french:"צרפתי",steak:"סטייק",american:"אמריקאי",burger:"המבורגר",street:"אוכל רחוב",fine:"מסעדת שף",dessert:"מאפים",market:"שוק אוכל"};
+const S=(id,name,en,lat,lng,area,tags,dur,indoor,desc)=>({id,name,en,lat,lng,area,type:"sight",tags,dur,indoor,desc});
+const F=(id,name,en,lat,lng,area,meals,cuisine,price,desc)=>({id,name,en,lat,lng,area,type:"food",meals,cuisine,price,indoor:true,dur:meals.includes("dinner")?90:60,desc});
+const E=(id,name,en,lat,lng,area,dur,desc)=>({id,name,en,lat,lng,area,type:"evening",tags:["nightlife"],dur,indoor:true,desc});
+const PLACES=[
+ S("central-park","סנטרל פארק","Central Park",40.7829,-73.9654,"up",["nature","landmarks"],120,false,"הריאה הירוקה של מנהטן. באפריל הכל פורח, וכדאי להיכנס ברגל או לשכור אופניים."),
+ S("met","מוזיאון המטרופוליטן","The Metropolitan Museum of Art",40.7794,-73.9632,"up",["museums","landmarks"],180,true,"אחד ממוזיאוני האמנות הגדולים בעולם. אי אפשר לראות הכל, אז כדאי לבחור שני אגפים."),
+ S("amnh","מוזיאון הטבע האמריקאי","American Museum of Natural History",40.7813,-73.9740,"up",["museums"],150,true,"דינוזאורים, הלוויתן הכחול והפלנטריום. מושלם ליום גשום."),
+ S("guggenheim","מוזיאון גוגנהיים","Solomon R. Guggenheim Museum",40.7830,-73.9590,"up",["museums"],90,true,"הבניין הספירלי של פרנק לויד רייט הוא חצי מהחוויה."),
+ S("frick","אוסף פריק","The Frick Collection",40.7712,-73.9673,"up",["museums","hidden"],90,true,"אמנות של המאסטרים הגדולים בתוך אחוזה מפוארת על השדרה החמישית."),
+ S("cloisters","הקלויסטרס","The Met Cloisters",40.8649,-73.9319,"up",["museums","hidden"],120,true,"מנזר מימי הביניים שהורכב מחדש בצפון מנהטן, בתוך פארק עם נוף להדסון."),
+ S("harlem","הארלם ותיאטרון אפולו","Apollo Theater Harlem",40.8100,-73.9500,"harlem",["shopping","hidden"],90,false,"רחוב 125, ההיסטוריה של הג'אז והתרבות האפרו-אמריקאית."),
+ S("moma","MoMA","Museum of Modern Art",40.7614,-73.9776,"mid",["museums"],150,true,"ואן גוך, מטיס ופולוק. כדאי להגיע בפתיחה."),
+ S("rock","Top of the Rock","Top of the Rock",40.7593,-73.9794,"mid",["views"],60,false,"התצפית שבה האמפייר סטייט נמצא בתוך הנוף."),
+ S("esb","אמפייר סטייט בילדינג","Empire State Building",40.7484,-73.9857,"mid",["landmarks","views"],75,true,"הסמל של קו הרקיע. אפשר לשלב עם ביקור בלילה."),
+ S("summit","Summit One Vanderbilt","Summit One Vanderbilt",40.7527,-73.9787,"mid",["views"],75,true,"תצפית עם חדרי מראות ורצפות זכוכית, צמוד לגרנד סנטרל."),
+ S("times","טיימס סקוור","Times Square",40.7580,-73.9855,"mid",["landmarks"],30,false,"עמוס ורועש, וזה כל הקטע. עדיף לראות אחרי החשכה."),
+ S("grand-central","גרנד סנטרל","Grand Central Terminal",40.7527,-73.9772,"mid",["landmarks"],30,true,"תקרת הכוכבים באולם המרכזי. הכניסה חינם."),
+ S("bryant","בריאנט פארק והספרייה","Bryant Park & NY Public Library",40.7536,-73.9832,"mid",["nature","landmarks"],45,false,"פארק קטן ונעים, ולידו אולם הקריאה של הספרייה הציבורית."),
+ S("st-patrick","קתדרלת סנט פטריק","St. Patrick's Cathedral",40.7585,-73.9760,"mid",["landmarks"],30,true,"קתדרלה ניאו-גותית מול רוקפלר סנטר."),
+ S("flatiron","בניין הפלטירון","Flatiron Building",40.7411,-73.9897,"mid",["landmarks"],20,false,"הבניין המשולש המפורסם, מול מדיסון סקוור פארק."),
+ S("tram","הרכבל לרוזוולט איילנד","Roosevelt Island Tramway",40.7612,-73.9644,"mid",["views","hidden"],45,false,"רכבל של התחבורה הציבורית מעל הנהר, במחיר של נסיעה רגילה."),
+ S("highline","ההיי ליין","The High Line",40.7480,-74.0048,"west",["nature","views"],60,false,"פארק על מסילת רכבת עילית ישנה. הולכים מדרום לצפון."),
+ S("little-island","ליטל איילנד","Little Island",40.7420,-74.0103,"west",["nature","hidden"],40,false,"פארק קטן שצף על עמודי בטון מעל ההדסון."),
+ S("whitney","מוזיאון ויטני","Whitney Museum of American Art",40.7396,-74.0089,"west",["museums"],120,true,"אמנות אמריקאית עכשווית, עם מרפסות שמשקיפות על הנהר."),
+ S("intrepid","מוזיאון האינטרפיד","Intrepid Museum",40.7645,-73.9996,"west",["museums","hidden"],120,true,"נושאת מטוסים שהפכה למוזיאון, כולל מעבורת חלל."),
+ S("edge","Edge","Edge Hudson Yards",40.7538,-74.0018,"west",["views"],60,false,"מרפסת תצפית פתוחה עם רצפת זכוכית."),
+ S("wsp","כיכר וושינגטון","Washington Square Park",40.7308,-73.9973,"village",["nature","landmarks"],40,false,"הקשת, מוזיקאי רחוב ושחמטאים."),
+ S("soho","סוהו","SoHo",40.7233,-74.0030,"village",["shopping"],90,false,"בנייני ברזל יצוק, חנויות וגלריות."),
+ S("tenement","מוזיאון הטנמנט","Tenement Museum",40.7187,-73.9900,"les",["museums","hidden"],75,true,"סיור בדירות של מהגרים ששוחזרו. נכנסים רק בסיור מודרך, אז כדאי להזמין מראש."),
+ S("chinatown","צ'יינה טאון וליטל איטלי","Chinatown",40.7158,-73.9970,"les",["shopping","hidden"],60,false,"רחובות מוט ומלברי, שווקים ומאפיות."),
+ S("memorial","אנדרטת 11 בספטמבר","9/11 Memorial & Museum",40.7115,-74.0134,"down",["museums","landmarks"],120,true,"שתי בריכות במקום שבו עמדו התאומים, ומוזיאון מרגש."),
+ S("oculus","האוקולוס","The Oculus",40.7116,-74.0110,"down",["landmarks"],25,true,"תחנה וקניון בעיצוב של קלטרווה. לבן ומסנוור."),
+ S("wall-st","וול סטריט והשור","Wall Street",40.7056,-74.0134,"down",["landmarks"],40,false,"הבורסה, פדרל הול והשור המפורסם."),
+ S("liberty","פסל החירות ואליס איילנד","Statue of Liberty",40.6892,-74.0445,"down",["landmarks"],240,false,"מעבורת מבאטרי פארק. כרטיסים מזמינים רק באתר הרשמי, ומוקדם."),
+ S("ferry","מעבורת סטטן איילנד","Staten Island Ferry",40.7013,-74.0132,"down",["views","hidden"],60,false,"חינם, ועוברת ליד פסל החירות. התחליף החכם לשייט בתשלום."),
+ S("bridge","גשר ברוקלין","Brooklyn Bridge",40.7061,-73.9969,"bk",["landmarks","views"],60,false,"חוצים ברגל ממנהטן לברוקלין. בבוקר מוקדם יש פחות אנשים."),
+ S("dumbo","דאמבו","DUMBO",40.7033,-73.9881,"bk",["views","hidden"],60,false,"התמונה הקלאסית של גשר מנהטן בין בנייני הלבנים."),
+ S("bbp","פארק גשר ברוקלין","Brooklyn Bridge Park",40.7003,-73.9967,"bk",["nature","views"],60,false,"טיילת עם נוף למנהטן. מקום מעולה לשקיעה."),
+ S("williamsburg","וויליאמסבורג","Williamsburg",40.7081,-73.9571,"bk",["shopping","hidden"],120,false,"וינטג', ציורי קיר ובתי קפה."),
+ S("domino","דומינו פארק","Domino Park",40.7146,-73.9680,"bk",["views","nature","hidden"],45,false,"פארק על שפת הנהר בוויליאמסבורג, עם נוף לגשר וויליאמסבורג."),
+ F("russ","Russ & Daughters","Russ & Daughters",40.7226,-73.9883,"les",["breakfast","lunch"],"deli",2,"בייגל עם סלמון מעושן, מאז 1914."),
+ F("katz","קאץ דלי","Katz's Delicatessen",40.7223,-73.9874,"les",["lunch","dinner"],"deli",2,"כריך הפסטרמה המפורסם. שומרים על הכרטיס שמקבלים בכניסה."),
+ F("ippudo","Ippudo","Ippudo NY East Village",40.7309,-73.9904,"les",["lunch","dinner"],"asian",2,"ראמן יפני עשיר."),
+ F("nom-wah","Nom Wah Tea Parlor","Nom Wah Tea Parlor",40.7143,-73.9982,"les",["breakfast","lunch","dinner"],"asian",2,"דים סאם ברחוב דויירס העקום, מאז 1920."),
+ F("joes-shanghai","Joe's Shanghai","Joe's Shanghai Chinatown",40.7146,-73.9977,"les",["lunch","dinner"],"asian",2,"כופתאות מרק."),
+ F("lombardis","Lombardi's","Lombardi's Pizza",40.7216,-73.9956,"les",["lunch","dinner"],"pizza",2,"פיצרייה ותיקה בליטל איטלי."),
+ F("prince-st","Prince Street Pizza","Prince Street Pizza",40.7231,-73.9945,"village",["lunch"],"pizza",1,"משולש פפרוני מרובע ומפורסם. יש תור."),
+ F("joes-pizza","Joe's Pizza","Joe's Pizza Carmine St",40.7305,-74.0021,"village",["lunch","dinner"],"pizza",1,"הפרוסה הניו יורקית הקלאסית."),
+ F("balthazar","Balthazar","Balthazar SoHo",40.7227,-73.9981,"village",["breakfast","lunch","dinner"],"french",3,"בראסרי צרפתית הומה בסוהו."),
+ F("fanelli","Fanelli Cafe","Fanelli Cafe",40.7247,-73.9989,"village",["lunch","dinner"],"american",2,"בר-מסעדה ותיק ושכונתי בסוהו."),
+ F("carbone","Carbone","Carbone New York",40.7279,-74.0004,"village",["dinner"],"italian",4,"איטלקי-אמריקאי יוקרתי. קשה מאוד להשיג שולחן."),
+ F("ansel","Dominique Ansel Bakery","Dominique Ansel Bakery",40.7253,-74.0029,"village",["breakfast"],"dessert",2,"הקונדיטוריה שהמציאה את הקרונאט."),
+ F("magnolia","Magnolia Bakery","Magnolia Bakery Bleecker",40.7359,-74.0051,"village",["breakfast","lunch"],"dessert",1,"קאפקייקס ופודינג בננה בווסט וילג'."),
+ F("ess-a-bagel","Ess-a-Bagel","Ess-a-Bagel Third Avenue",40.7553,-73.9696,"mid",["breakfast","lunch"],"deli",1,"בייגל ניו יורקי גדול ולעיס במידטאון איסט."),
+ F("oyster-bar","Grand Central Oyster Bar","Grand Central Oyster Bar",40.7524,-73.9775,"mid",["lunch","dinner"],"american",3,"מסעדת פירות ים מ-1913 מתחת לקמרונות של גרנד סנטרל."),
+ F("chelsea-market","צ'לסי מרקט","Chelsea Market",40.7424,-74.0061,"west",["breakfast","lunch"],"market",2,"שוק מקורה, מטאקו ועד לובסטר."),
+ F("eataly","Eataly Flatiron","Eataly NYC Flatiron",40.7420,-73.9897,"mid",["lunch","dinner"],"italian",2,"שוק ומסעדות איטלקיות."),
+ F("shake-shack","Shake Shack מדיסון סקוור","Shake Shack Madison Square Park",40.7414,-73.9882,"mid",["lunch"],"burger",1,"הסניף הראשון, בתוך הפארק."),
+ F("halal","The Halal Guys","The Halal Guys 53rd and 6th",40.7618,-73.9794,"mid",["lunch","dinner"],"street",1,"העגלה של רחוב 53: אורז, עוף וגירו."),
+ F("keens","Keens Steakhouse","Keens Steakhouse",40.7508,-73.9873,"mid",["dinner"],"steak",3,"סטייקיה מ-1885 עם אלפי מקטרות על התקרה."),
+ F("gramercy","Gramercy Tavern","Gramercy Tavern",40.7385,-73.9885,"mid",["lunch","dinner"],"fine",4,"מסעדת שף אמריקאית עונתית."),
+ F("le-bernardin","Le Bernardin","Le Bernardin",40.7615,-73.9818,"mid",["dinner"],"fine",4,"מסעדת שף צרפתית של דגים. צריך להזמין מראש."),
+ F("levain","Levain Bakery","Levain Bakery 74th St",40.7799,-73.9802,"up",["breakfast","lunch"],"dessert",1,"עוגיות ענק ודביקות."),
+ F("jacobs","Jacob's Pickles","Jacob's Pickles",40.7866,-73.9756,"up",["breakfast","lunch","dinner"],"american",2,"ביסקוויטים, עוף מטוגן וחמוצים באפר ווסט סייד."),
+ F("sylvias","Sylvia's","Sylvia's Restaurant Harlem",40.8085,-73.9447,"harlem",["lunch","dinner"],"american",2,"מוסד של אוכל דרומי (soul food) בהארלם."),
+ F("julianas","Juliana's","Juliana's Pizza",40.7027,-73.9933,"bk",["lunch","dinner"],"pizza",2,"פיצה מתנור פחם, מתחת לגשר ברוקלין."),
+ F("lindustrie","L'Industrie Pizzeria","L'Industrie Pizzeria Williamsburg",40.7116,-73.9580,"bk",["lunch","dinner"],"pizza",1,"פרוסות עם בוראטה. אחת המדוברות בעיר."),
+ F("peter-luger","Peter Luger","Peter Luger Steak House",40.7099,-73.9623,"bk",["dinner"],"steak",4,"סטייקיה אגדית בוויליאמסבורג, מאז 1887."),
+ E("broadway","מחזמר בברודוויי","Broadway Theater District",40.7590,-73.9865,"mid",150,"קונים כרטיסים מראש באתר ההצגה, או מחפשים הנחות של אותו יום."),
+ E("knicks","משחק NBA במדיסון סקוור גרדן","Madison Square Garden",40.7505,-73.9934,"mid",150,"באפריל העונה הסדירה מסתיימת. בדקו את לוח המשחקים."),
+ E("comedy","Comedy Cellar","Comedy Cellar",40.7303,-74.0004,"village",90,"מועדון הסטנדאפ שבו מופיעים גם כוכבים בהפתעה. מזמינים מראש."),
+ E("vanguard","Village Vanguard","Village Vanguard",40.7360,-74.0017,"village",90,"מרתף ג'אז אגדי שפועל מ-1935."),
+ E("blue-note","Blue Note","Blue Note Jazz Club",40.7307,-74.0007,"village",90,"מועדון ג'אז מפורסם בגריניץ' וילג'."),
+ E("times-night","טיימס סקוור בלילה","Times Square at night",40.7580,-73.9855,"mid",45,"השלטים בשיא שלהם. חינם."),
+ E("brooklyn-bowl","Brooklyn Bowl","Brooklyn Bowl",40.7219,-73.9575,"bk",120,"באולינג, הופעות חיות ואוכל באותו מקום."),
+];
+const byId=id=>PLACES.find(p=>p.id===id);
+const KIND={breakfast:"ארוחת בוקר",sight:"ביקור",lunch:"ארוחת צהריים",sunset:"שקיעה",dinner:"ארוחת ערב",evening:"בלילה",custom:"הוספתי בעצמי"};
+const MEALS=["breakfast","lunch","dinner"];
+const MOODS=["🤩","😊","😌","😴","🌧️"];
+const PREP=[
+  {t:"מסמכים",items:["דרכון בתוקף לכל תקופת הטיול","אישור ESTA (רק דרך האתר הרשמי)","ביטוח נסיעות כולל ביטוח רפואי","צילום של הדרכון בטלפון ובמייל"]},
+  {t:"כסף ותחבורה",items:["כרטיס אשראי בלי עמלת המרה","לבדוק תשלום ללא מגע ב-OMNY לרכבת התחתית","להוריד אפליקציית ניווט עם מפות אופליין","להזמין מראש פסל החירות, Top of the Rock ומסעדות פופולריות"]},
+  {t:"מזוודה לאפריל",items:["שכבות: חולצות ארוכות וסוודר","מעיל קל שעומד ברוח","מטרייה קטנה","נעלי הליכה נוחות (ההליכה היומית ארוכה)","מתאם לשקע אמריקאי (Type A/B)","סוללת גיבוי"]},
+];
+const LINKS=[
+  ["ESTA, האתר הרשמי של ממשלת ארה\"ב","https://esta.cbp.dhs.gov/"],
+  ["MTA, הרכבת התחתית והאוטובוסים","https://new.mta.info/"],
+  ["NYC Tourism, האתר הרשמי של העיר","https://www.nyctourism.com/"],
+  ["פסל החירות, כרטיסים רשמיים (Statue City Cruises)","https://www.statuecitycruises.com/"],
+];
+
+/* ================= STATE ================= */
+const KEY="tp.v4";
+const fresh=()=>({prefs:null,days:{},notes:{},moods:{},checks:{},theme:null,cur:null});
+let S0=load()||fresh();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S0))}
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ================= UTIL ================= */
+function km(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const travel=k=>k<1.4?{mode:"walk",min:Math.max(3,Math.round(k*1.3*12))}:{mode:"transit",min:15+Math.round(k*3.5)}; // walking ≈ 5km/h on a street grid (x1.3); transit rough estimate
+const hm=m=>{m=Math.round(m/5)*5;return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`};
+function dayList(){const p=S0.prefs;if(!p)return[];const o=[];let d=new Date(p.start+"T12:00:00");const e=new Date(p.end+"T12:00:00");while(d<=e&&o.length<21){o.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return o}
+const fmtLong=iso=>new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
+const fmtShort=iso=>new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
+const lineVar=i=>LINE_COLORS[i%LINE_COLORS.length];
+const gmapsSearch=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.en+", New York");
+const gmapsDir=(a,b,mode)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${mode==="walk"?"walking":"transit"}`;
+let toastT;
+function toast(msg,undo){const t=$("#toast");$("#toastMsg").textContent=msg;const u=$("#toastUndo");u.hidden=!undo;u.onclick=()=>{undo();hideToast()};t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(hideToast,undo?6000:3200)}
+function hideToast(){$("#toast").classList.remove("show")}
+const snapshot=()=>JSON.stringify(S0.days);
+function undoable(msg,before){toast(msg,()=>{S0.days=JSON.parse(before);save();renderPlan();toast("בוטל")})}
+
+/* ================= PLANNER ENGINE ================= */
+// Rule-based: one neighbourhood per day, nearest-neighbour ordering, meals matched to taste and budget. No AI, no invented data.
+const P=()=>S0.prefs;
+const sightOk=(p,rainy)=>p.type==="sight"&&p.tags.some(t=>P().interests.includes(t))&&(!rainy||p.indoor);
+const foodOk=(p,meal)=>p.type==="food"&&p.meals.includes(meal)&&p.price<=+P().budget;
+function cands(kind,rainy){
+  if(kind==="sight")return PLACES.filter(p=>sightOk(p,rainy));
+  if(kind==="sunset")return PLACES.filter(p=>p.type==="sight"&&p.tags.includes("views")&&(!rainy||p.indoor));
+  if(kind==="evening")return PLACES.filter(p=>p.type==="evening"&&p.dur<=90); // long shows (Broadway, NBA) are added by hand from Explore
+  if(MEALS.includes(kind))return PLACES.filter(p=>foodOk(p,kind));
+  return[];
+}
+const tasteBonus=p=>P().cuisines.includes(p.cuisine)?2:0;
+function nearest(list,from,used,bonus=()=>0){const l=list.filter(p=>!used.has(p.id));if(!l.length)return null;l.sort((a,b)=>(km(from,a)-bonus(a))-(km(from,b)-bonus(b)));return l[0]}
+function usedSet(exceptDay){const u=new Set();for(const[d,v]of Object.entries(S0.days))if(d!==exceptDay)v.slots.forEach(s=>u.add(s.id));return u}
+function centerOf(area,rainy){const l=cands("sight",rainy).filter(p=>p.area===area);const src=l.length?l:PLACES.filter(p=>p.area===area);return{lat:src.reduce((t,p)=>t+p.lat,0)/src.length,lng:src.reduce((t,p)=>t+p.lng,0)/src.length}}
+function planDay(area,rainy,used){
+  const nS={relaxed:2,normal:3,intense:4}[P().pace];
+  const sights=cands("sight",rainy),c=centerOf(area,rainy),inA=p=>p.area===area?2.2:0;
+  const slots=[];let cur=c;const add=(kind,p)=>{if(p){slots.push({kind,id:p.id});used.add(p.id);cur=p}};
+  // meals: if every matching restaurant is already used, allow a repeat from another day (never twice in the same day)
+  const meal=kind=>nearest(cands(kind),cur,used,tasteBonus)||nearest(cands(kind),cur,new Set(slots.map(x=>x.id)),tasteBonus);
+  const first=nearest(sights,c,used,inA);
+  if(P().pace!=="relaxed"&&first){const bf=nearest(cands("breakfast"),first,used,tasteBonus);if(bf&&km(bf,first)<=2.5){slots.push({kind:"breakfast",id:bf.id});used.add(bf.id)}}
+  const am=Math.ceil(nS/2);
+  for(let k=0;k<am;k++)add("sight",nearest(sights,cur,used,inA));
+  add("lunch",meal("lunch"));
+  for(let k=0;k<nS-am;k++)add("sight",nearest(sights,cur,used,inA));
+  if(P().interests.includes("views"))add("sunset",nearest(cands("sunset",rainy),cur,used));
+  add("dinner",meal("dinner"));
+  if(P().interests.includes("nightlife"))add("evening",nearest(cands("evening"),cur,used));
+  // keep the day realistic: drop sights that would start after 17:45 and night plans after 22:45
+  for(let guard=0;guard<10;guard++){const tl=timeline(slots);const bad=tl.findIndex(x=>(x.kind==="sight"&&x.start>17*60+45)||(x.kind==="evening"&&x.start>22*60+45)||(x.kind==="sunset"&&x.start>19*60+30));
+    if(bad<0)break;used.delete(slots[bad].id);slots.splice(bad,1)}
+  return slots;
+}
+function buildAll(){
+  const days=dayList(),used=new Set(),usedAreas=new Set();S0.days={};
+  const sights=cands("sight");
+  const left=a=>sights.filter(p=>p.area===a&&!used.has(p.id)).length;
+  days.forEach(d=>{
+    const ranked=Object.keys(AREAS).filter(left).sort((x,y)=>left(y)-left(x));
+    const area=ranked.find(a=>!usedAreas.has(a))||ranked[0]||"mid";usedAreas.add(area);
+    S0.days[d]={area,rainy:false,slots:planDay(area,false,used)};
+  });
+  S0.cur=days[0];save();
+}
+function rebuildDay(d){const day=S0.days[d];day.slots=planDay(day.area,day.rainy,usedSet(d))}
+function timeline(slots){
+  let t=8*60+30,prev=null;
+  return slots.map(s=>{const p=byId(s.id);if(!p)return null;let hop=null;
+    if(prev){const k=km(prev,p);hop={km:k,...travel(k)};t+=hop.min}
+    if(s.kind==="sight"&&!prev)t=Math.max(t,9*60+30);
+    const floor={lunch:12*60+30,sunset:18*60+45,dinner:19*60+45,evening:21*60+30}[s.kind];if(floor)t=Math.max(t,floor);
+    const r={...s,p,start:t,hop,prev};t+=p.dur;prev=p;return r}).filter(Boolean);
+}
+function scoreFood(p,from){
+  const taste=P().cuisines.length?(P().cuisines.includes(p.cuisine)?45:10):30;
+  const k=km(from,p),dist=Math.max(0,35-Math.round(k*9));
+  const budget=p.price<=+P().budget?20:0;
+  return{total:Math.min(100,taste+dist+budget),taste,dist,budget,k};
+}
+
+/* ================= WIZARD ================= */
+let wStep=0,draft=null;
+const STEPS=4;
+function openWizard(edit){
+  draft=JSON.parse(JSON.stringify(S0.prefs||{start:"",end:"",interests:["landmarks","museums","nature","views","nightlife"],cuisines:[],pace:"normal",budget:"2"}));
+  wStep=0;$("#planner").hidden=true;$("#wizard").hidden=false;renderWizard(edit);
+}
+function renderWizard(edit){
+  const w=$("#wizard");
+  const head=`<div class="hero"><h1>ניו יורק,<br>יום אחרי יום.</h1>
+    <p class="sub">ענו על ארבע שאלות קצרות, ותקבלו מסלול מלא: מה לראות בבוקר, איפה לאכול, מאיפה לראות את השקיעה ולאן ללכת בלילה. אחר כך משנים מה שרוצים.</p>
+    <div class="hero-lines" aria-hidden="true">${LINE_COLORS.map((c,i)=>`<span style="background:var(${c})">${i+1}</span>`).join("")}</div></div>`;
+  const steps=`<ol class="steps" aria-label="שלב ${wStep+1} מתוך ${STEPS}">${Array.from({length:STEPS},(_,i)=>`<li class="${i<=wStep?"done":""}"></li>`).join("")}</ol>`;
+  let body="";
+  if(wStep===0)body=`<h2 id="wh">מתי טסים?</h2><p class="hint">אפשר עד 21 ימים. אם עוד לא קניתם כרטיסים, בחרו תאריכים משוערים ותשנו אחר כך.</p>
+    <div class="two"><div class="field"><label for="wStart">יום הנחיתה</label><input class="input" type="date" id="wStart" value="${draft.start}"></div>
+    <div class="field"><label for="wEnd">יום הטיסה חזרה</label><input class="input" type="date" id="wEnd" value="${draft.end}"></div></div>`;
+  if(wStep===1)body=`<h2 id="wh">מה מושך אתכם?</h2><p class="hint">בחרו כמה שרוצים. לפי הבחירה נקבע אילו מקומות ייכנסו למסלול.</p>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">תחומי עניין</legend><div class="choices">${Object.entries(INTERESTS).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wi" value="${k}" ${draft.interests.includes(k)?"checked":""}><span><b>${v}</b><em>${INTEREST_HINT[k]}</em></span></label>`).join("")}</div></fieldset>`;
+  if(wStep===2)body=`<h2 id="wh">מה אתם אוהבים לאכול?</h2><p class="hint">מסעדות מהסוג שבחרתם יקבלו עדיפות. אם לא תבחרו כלום, נבחר לפי מרחק בלבד.</p>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">סוגי אוכל</legend><div class="choices">${Object.entries(CUISINES).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wc" value="${k}" ${draft.cuisines.includes(k)?"checked":""}><span><b>${v}</b></span></label>`).join("")}</div></fieldset>`;
+  if(wStep===3)body=`<h2 id="wh">באיזה קצב?</h2><p class="hint">הקצב קובע כמה מקומות ייכנסו לכל יום, והתקציב קובע אילו מסעדות יופיעו.</p>
+    <fieldset style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:700;margin-bottom:8px">קצב</legend><div class="choices">${[["relaxed","רגוע","2 מקומות ביום, בלי ארוחת בוקר"],["normal","מאוזן","3 מקומות ביום"],["intense","מקסימום","4 מקומות ביום"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wp" value="${k}" ${draft.pace===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:8px">תקציב לארוחה</legend><div class="choices">${[["1","$","זול"],["2","$$","בינוני"],["3","$$$","גבוה"],["4","$$$$","בלי הגבלה"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wb" value="${k}" ${draft.budget===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>`;
+  w.innerHTML=`${wStep===0&&!edit?head:""}${steps}<form class="wcard" id="wForm" aria-labelledby="wh" novalidate>${body}<p class="err" id="wErr" role="alert"></p>
+    <div class="wnav">${wStep>0?`<button type="button" class="btn" id="wBack">חזרה</button>`:(S0.prefs?`<button type="button" class="btn" id="wCancel">ביטול</button>`:"<span></span>")}
+    <button type="submit" class="btn ${wStep===STEPS-1?"cab":"ink"}">${wStep===STEPS-1?"בנה לי את המסלול":"המשך"}</button></div></form>`;
+  $("#wForm").onsubmit=e=>{e.preventDefault();wNext()};
+  $("#wBack")&&($("#wBack").onclick=()=>{readStep();wStep--;renderWizard(edit);focusWiz()});
+  $("#wCancel")&&($("#wCancel").onclick=()=>{$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan()});
+}
+function focusWiz(){const h=$("#wh");if(h){h.tabIndex=-1;h.focus()}}
+function readStep(){
+  if(wStep===0){draft.start=$("#wStart").value;draft.end=$("#wEnd").value}
+  if(wStep===1)draft.interests=$$('input[name=wi]:checked').map(i=>i.value);
+  if(wStep===2)draft.cuisines=$$('input[name=wc]:checked').map(i=>i.value);
+  if(wStep===3){draft.pace=($('input[name=wp]:checked')||{}).value||"normal";draft.budget=($('input[name=wb]:checked')||{}).value||"2"}
+}
+function wNext(){
+  readStep();const err=$("#wErr");err.textContent="";
+  if(wStep===0){
+    if(!draft.start||!draft.end){err.textContent="בחרו גם יום נחיתה וגם יום חזרה.";($("#wStart").value?$("#wEnd"):$("#wStart")).focus();return}
+    if(draft.end<draft.start){err.textContent="יום החזרה צריך להיות אחרי יום הנחיתה.";$("#wEnd").focus();return}
+    const n=(new Date(draft.end)-new Date(draft.start))/864e5+1;if(n>21){err.textContent=`בחרתם ${n} ימים. אפשר לתכנן עד 21 ימים.`;$("#wEnd").focus();return}
+  }
+  if(wStep===1&&!draft.interests.length){err.textContent="בחרו לפחות דבר אחד שמעניין אתכם.";return}
+  if(wStep<STEPS-1){wStep++;renderWizard(true);focusWiz();return}
+  S0.prefs=draft;buildAll();$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();
+  $("#ticket").scrollIntoView({behavior:"smooth"});toast(`המסלול מוכן: ${dayList().length} ימים`);
+  const h=$(".day-card h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+}
+
+/* ================= PLAN VIEW ================= */
+function dayIndex(d){return dayList().indexOf(d)}
+function renderTicket(){
+  const days=dayList();const all=days.flatMap(d=>timeline(S0.days[d]?.slots||[]));
+  const walk=all.filter(s=>s.hop&&s.hop.mode==="walk").reduce((t,s)=>t+s.hop.km*1.3,0);
+  const today=new Date();today.setHours(12,0,0,0);const until=Math.round((new Date(P().start+"T12:00:00")-today)/864e5);
+  const stub=until>0?`<span class="big">${until}</span><span>ימים לטיסה</span>`:until>-days.length?`<span class="big">${-until+1}</span><span>יום ${-until+1} בטיול</span>`:`<span class="big">✓</span><span>הטיול הסתיים</span>`;
+  $("#ticket").innerHTML=`<div class="ticket-main">
+    <div class="route"><div class="code">TLV<small>תל אביב</small></div><div class="flightline" aria-hidden="true"></div><div class="code">NYC<small>ניו יורק</small></div></div>
+    <div class="stats">
+      <div class="stat"><b>${fmtShort(P().start)} עד ${fmtShort(P().end)}</b><span>תאריכים</span></div>
+      <div class="stat"><b>${days.length}</b><span>ימים</span></div>
+      <div class="stat"><b>${all.length}</b><span>עצירות</span></div>
+      <div class="stat"><b>כ-${Math.round(walk)} ק"מ</b><span>הליכה בין עצירות (הערכה)</span></div>
+    </div></div>
+    <div class="ticket-stub" aria-label="ספירה לאחור">${stub}</div>`;
+}
+function renderLines(){
+  $("#lines").innerHTML=dayList().map((d,i)=>`<li><button class="bullet" style="--c:var(${lineVar(i)})" aria-pressed="${d===S0.cur}" data-day="${d}">
+    <span class="dot" aria-hidden="true">${i+1}</span><span>יום ${i+1}${S0.days[d]?.rainy?' <span class="rain" aria-label="יום גשום">☔</span>':""}<span class="when">${fmtShort(d)} · ${esc(AREAS[S0.days[d]?.area]?.name||"")}</span></span></button></li>`).join("");
+}
+function renderDay(){
+  const d=S0.cur,i=dayIndex(d),day=S0.days[d];if(!day){$("#dayView").innerHTML="";return}
+  const tl=timeline(day.slots),c=lineVar(i);
+  const stops=tl.map((s,j)=>{
+    const p=s.p,meal=MEALS.includes(s.kind);
+    const chips=[];
+    if(p.type==="food"){chips.push(`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)}</span>`);if(P().cuisines.includes(p.cuisine))chips.push(`<span class="chip match">מתאים לטעם שלך</span>`)}
+    if(p.tags&&p.tags.includes("hidden"))chips.push(`<span class="chip gem">פנינה נסתרת</span>`);
+    if(p.indoor&&p.type==="sight")chips.push(`<span class="chip">בפנים</span>`);
+    chips.push(`<span class="chip">כ-${p.dur} דק'</span>`);
+    const hop=s.hop?`<div class="hop">${s.hop.mode==="walk"?"🚶 הליכה":"🚇 רכבת או מונית"} של כ-${s.hop.min} דק' (${s.hop.km.toFixed(1)} ק"מ) · <a href="${gmapsDir(s.prev,p,s.hop.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל ${esc(p.name)}, נפתח בחלון חדש</span></a></div>`:"";
+    return `${hop?`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div>${hop}</li>`:""}
+    <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""}" style="--c:var(${c})" draggable="true" data-j="${j}" data-id="${p.id}">
+      <div class="t">${hm(s.start)}</div><div class="rail"><span class="station" aria-hidden="true"></span></div>
+      <div class="body"><div class="kind">${KIND[s.kind]}</div>
+        <h3 class="name"><button data-detail="${p.id}" aria-label="פרטים על ${esc(p.name)}">${esc(p.name)}</button></h3>
+        <p class="desc">${esc(p.desc)}</p><div class="chipset">${chips.join("")}</div>
+        <div class="stop-actions">
+          ${meal?`<button class="btn" data-decide="${j}">השווה מסעדות</button>`:""}
+          ${s.kind!=="custom"?`<button class="btn" data-swap="${j}">החלף</button>`:""}
+          <button class="btn" data-up="${j}" ${j===0?"disabled":""} aria-label="הזז את ${esc(p.name)} למעלה">↑</button>
+          <button class="btn" data-down="${j}" ${j===tl.length-1?"disabled":""} aria-label="הזז את ${esc(p.name)} למטה">↓</button>
+          <button class="btn" data-remove="${j}" aria-label="הסר את ${esc(p.name)}">הסר</button>
+        </div></div></li>`}).join("");
+  $("#dayView").innerHTML=`<article class="day-card" aria-labelledby="dayH">
+    <div class="day-head"><span class="dot" style="--c:var(${c})" aria-hidden="true">${i+1}</span>
+      <div class="day-title"><h2 id="dayH">יום ${i+1}, ${fmtLong(d)}</h2><p>${esc(AREAS[day.area].name)} · ${tl.length} עצירות${tl.length?`, מ-${hm(tl[0].start)} עד ${hm(tl[tl.length-1].start+tl[tl.length-1].p.dur)}`:""}</p></div></div>
+    <div class="day-tools">
+      <button class="btn sm toggle" id="rainBtn" aria-pressed="${day.rainy}">☔ יום גשום</button>
+      <label class="sr-only" for="areaSel">שכונה ליום הזה</label>
+      <select class="input" id="areaSel" style="width:auto;min-height:36px;padding:4px 10px">${Object.entries(AREAS).map(([k,a])=>`<option value="${k}" ${k===day.area?"selected":""}>${a.name}</option>`).join("")}</select>
+      <button class="btn sm" id="regenBtn">🎲 בנה את היום מחדש</button>
+    </div>
+    ${tl.length?`<ol class="strip" id="strip">${stops}</ol>`:`<div class="empty-state"><p><b>היום הזה עדיין ריק.</b></p><p>כל המקומות שמתאימים להעדפות שלך כבר נמצאים בימים אחרים. אפשר להוסיף תחומי עניין ב"שנה העדפות", לבחור מקומות ב"גלה מקומות", או לנסות לבנות את היום מחדש.</p><button class="btn ink" id="regen2">בנה את היום</button></div>`}
+    <div class="day-notes"><label for="note" style="font-weight:700">הערות ליום הזה</label>
+      <textarea class="input" id="note" rows="2" placeholder="למשל: להזמין שולחן ב-19:30">${esc(S0.notes[d]||"")}</textarea></div>
+  </article>`;
+  bindDrag();
+}
+function renderPlan(){if(!S0.prefs){openWizard(false);return}renderTicket();renderLines();renderDay();renderMap()}
+
+/* ================= MAP ================= */
+let map=null,layer=null,markers={};
+function initMap(){
+  if(typeof L==="undefined"){$("#map").innerHTML='<p style="padding:20px">המפה לא נטענה. המסלול עובד גם בלעדיה.</p>';return}
+  map=L.map("map",{scrollWheelZoom:false,zoomControl:true}).setView([40.74,-73.98],12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+}
+function renderMap(){
+  if(!map)return;map.invalidateSize();layer.clearLayers();markers={};
+  const d=S0.cur,i=dayIndex(d),tl=timeline(S0.days[d]?.slots||[]),c=cssv(lineVar(i));
+  if(!tl.length)return;
+  L.polyline(tl.map(s=>[s.p.lat,s.p.lng]),{color:c,weight:7,opacity:.85,lineCap:"round"}).addTo(layer);
+  tl.forEach((s,j)=>{
+    const r=MEALS.includes(s.kind)?"6px":"50%",bg=s.kind==="evening"?c:"#fff",fg=s.kind==="evening"?"#fff":"#18212B";
+    markers[s.p.id]=L.marker([s.p.lat,s.p.lng],{title:`${j+1}. ${s.p.name}`,keyboard:false,icon:L.divIcon({className:"",html:`<div class="mk" style="--c:${c};border-radius:${r};background:${bg};color:${fg}">${j+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})})
+      .bindPopup(`<strong>${hm(s.start)} · ${esc(s.p.name)}</strong><br>${KIND[s.kind]}`).on("click",()=>hl(s.p.id,true)).addTo(layer);
+  });
+  map.fitBounds(L.latLngBounds(tl.map(s=>[s.p.lat,s.p.lng])).pad(.2),{animate:false});
+}
+function hl(id,scroll){
+  $$(".stop.hl").forEach(e=>e.classList.remove("hl"));$$(".mk.on").forEach(e=>e.classList.remove("on"));
+  const el=document.querySelector(`.stop[data-id="${id}"]`);if(el){el.classList.add("hl");if(scroll)el.scrollIntoView({block:"center",behavior:"smooth"})}
+  const m=markers[id];if(m&&m.getElement())m.getElement().querySelector(".mk")?.classList.add("on");
+}
+
+/* ================= DRAG & DROP ================= */
+function bindDrag(){
+  let from=null;
+  $$(".stop[draggable]").forEach(li=>{
+    li.addEventListener("dragstart",e=>{from=+li.dataset.j;li.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",li.dataset.j)});
+    li.addEventListener("dragend",()=>{li.classList.remove("dragging");$$(".drop-target").forEach(x=>x.classList.remove("drop-target"))});
+    li.addEventListener("dragover",e=>{e.preventDefault();li.classList.add("drop-target")});
+    li.addEventListener("dragleave",()=>li.classList.remove("drop-target"));
+    li.addEventListener("drop",e=>{e.preventDefault();const to=+li.dataset.j;if(from===null||from===to)return;move(from,to)});
+    li.addEventListener("mouseenter",()=>hl(li.dataset.id,false));
+  });
+}
+function move(a,b){const before=snapshot();const sl=S0.days[S0.cur].slots;const [x]=sl.splice(a,1);sl.splice(b,0,x);save();renderPlan();undoable("הסדר עודכן והשעות חושבו מחדש",before)}
+
+/* ================= DIALOGS ================= */
+const dlg=$("#dlg");let lastFocus=null;
+function openDlg(title,html){lastFocus=document.activeElement;$("#dlgTitle").textContent=title;$("#dlgBody").innerHTML=html;dlg.showModal();$("#dlgClose").focus()}
+$("#dlgClose").onclick=()=>dlg.close();
+dlg.addEventListener("close",()=>{lastFocus&&lastFocus.focus&&lastFocus.focus()});
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+function detail(id){
+  const p=byId(id);const used=Object.entries(S0.days).find(([d,v])=>v.slots.some(s=>s.id===id));
+  openDlg(p.name,`<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0">${esc(p.desc)}</p>
+    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)} (הערכה)</span>`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
+    ${used?`<p style="margin:0"><b>במסלול:</b> יום ${dayIndex(used[0])+1}</p>`:""}
+    <div class="row"><a class="btn ink" href="${gmapsSearch(p)}" target="_blank" rel="noopener">ביקורות ושעות פתיחה ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a></div>
+    <p class="small muted" style="margin:0">אין כאן דירוגים או שעות פתיחה, כי אין לנו מקור מאומת ועדכני. בדקו לפני שאתם מגיעים.</p>`);
+}
+function decide(j){
+  const d=S0.cur,sl=S0.days[d].slots,s=sl[j];const kind=MEALS.includes(s.kind)?s.kind:"dinner";
+  const tl=timeline(sl);const from=j>0?tl[j-1].p:byId(s.id);
+  const used=usedSet(null);used.delete(s.id);
+  const opts=PLACES.filter(p=>p.type==="food"&&p.meals.includes(kind)&&!used.has(p.id)).map(p=>({p,sc:scoreFood(p,from)})).sort((a,b)=>b.sc.total-a.sc.total).slice(0,3);
+  if(!opts.length){toast("אין עוד מסעדות במאגר שמתאימות לארוחה הזו");return}
+  openDlg(`איפה אוכלים? ${KIND[kind]}, יום ${dayIndex(d)+1}`,`<p style="margin:0" class="muted">שלוש האפשרויות הכי מתאימות לך, ליד ${esc(from.name)}. ככה מחושבת ההתאמה: סוג האוכל שאתה אוהב (עד 45), המרחק מהעצירה הקודמת (עד 35) והתקציב (20).</p>
+    ${opts.map((o,k)=>`<div class="option ${k===0?"best":""}"><div class="row" style="justify-content:space-between"><h3>${esc(o.p.name)}${o.p.id===s.id?' <span class="chip">כרגע במסלול</span>':""}</h3><span class="chip">${CUISINES[o.p.cuisine]} · ${"$".repeat(o.p.price)}</span></div>
+      <div class="score"><b>${o.sc.total}%</b><div class="bar" aria-hidden="true"><i style="width:${o.sc.total}%"></i></div></div>
+      <ul class="why-list"><li>${P().cuisines.includes(o.p.cuisine)?"✓ סוג אוכל שסימנת":"סוג אוכל שלא סימנת"}</li><li>${o.sc.k.toFixed(1)} ק"מ מהעצירה הקודמת</li><li>${o.sc.budget?"✓ בתקציב שבחרת":"מעל התקציב שבחרת"}</li></ul>
+      <p style="margin:0">${esc(o.p.desc)}</p>
+      <div class="row">${o.p.id!==s.id?`<button class="btn cab sm" data-pick="${o.p.id}">בחר את ${esc(o.p.name)}</button>`:""}<a class="btn sm" href="${gmapsSearch(o.p)}" target="_blank" rel="noopener">ביקורות<span class="sr-only"> על ${esc(o.p.name)}, נפתח בחלון חדש</span></a></div></div>`).join("")}`);
+  $$("#dlgBody [data-pick]").forEach(b=>b.onclick=()=>{const before=snapshot();sl[j]={kind:s.kind,id:b.dataset.pick};save();dlg.close();renderPlan();undoable(`${byId(b.dataset.pick).name} נכנסה למסלול`,before)});
+}
+
+/* ================= EVENTS: PLAN ================= */
+$("#dayView").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=S0.cur,day=S0.days[d],sl=day.slots;
+  if(b.dataset.detail)return detail(b.dataset.detail);
+  if(b.dataset.decide)return decide(+b.dataset.decide);
+  if(b.dataset.swap){const j=+b.dataset.swap,s=sl[j],before=snapshot();const used=usedSet(null);const tl=timeline(sl);const from=j>0?tl[j-1].p:byId(s.id);
+    const p=nearest(cands(s.kind,day.rainy),from,used,s.kind==="sight"?()=>0:tasteBonus);if(!p){toast("אין עוד חלופות שמתאימות להעדפות שלך");return}
+    sl[j]={kind:s.kind,id:p.id};save();renderPlan();undoable(`במקום ${byId(s.id).name}: ${p.name}`,before);$(`[data-swap="${j}"]`)?.focus();return}
+  if(b.dataset.up){move(+b.dataset.up,+b.dataset.up-1);$(`[data-up="${+b.dataset.up-1}"]`)?.focus();return}
+  if(b.dataset.down){move(+b.dataset.down,+b.dataset.down+1);$(`[data-down="${+b.dataset.down+1}"]`)?.focus();return}
+  if(b.dataset.remove){const j=+b.dataset.remove,before=snapshot(),n=byId(sl[j].id).name;sl.splice(j,1);save();renderPlan();undoable(`${n} הוסר מהמסלול`,before);$("#dayH")?.focus();return}
+  if(b.id==="rainBtn"){const before=snapshot();day.rainy=!day.rainy;rebuildDay(d);save();renderPlan();undoable(day.rainy?"היום נבנה מחדש עם מקומות מקורים בלבד":"חזרנו גם למקומות בחוץ",before);$("#rainBtn").focus();return}
+  if(b.id==="regenBtn"||b.id==="regen2"){const before=snapshot();rebuildDay(d);save();renderPlan();undoable("היום נבנה מחדש",before);$("#regenBtn")?.focus();return}
+});
+$("#dayView").addEventListener("change",e=>{if(e.target.id==="areaSel"){const before=snapshot(),a=e.target.value,day=S0.days[S0.cur];day.area=a;rebuildDay(S0.cur);save();renderPlan();
+  const inArea=day.slots.filter(s=>byId(s.id).area===a&&byId(s.id).type==="sight").length;
+  undoable(inArea?`היום עבר ל${AREAS[a].name}`:`רוב המקומות ב${AREAS[a].name} כבר נמצאים בימים אחרים, אז השלמנו מאזורים קרובים`,before);$("#areaSel").focus()}});
+$("#dayView").addEventListener("input",e=>{if(e.target.id==="note"){S0.notes[S0.cur]=e.target.value;save()}});
+$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;S0.cur=b.dataset.day;save();renderLines();renderDay();renderMap();$(`[data-day="${S0.cur}"]`).focus()});
+$("#editTrip").onclick=()=>openWizard(true);
+
+/* ================= SHARE / EXPORT ================= */
+function shareUrl(){const data={p:S0.prefs,d:Object.fromEntries(Object.entries(S0.days).map(([k,v])=>[k,[v.area,v.rainy?1:0,v.slots.map(s=>s.kind[0]+s.kind.slice(1,3)+":"+s.id)]]))};
+  return location.href.split("#")[0]+"#trip="+btoa(unescape(encodeURIComponent(JSON.stringify(data))))}
+const KABBR=Object.fromEntries(Object.keys(KIND).map(k=>[k[0]+k.slice(1,3),k]));
+function parseShare(){const m=location.hash.match(/#trip=(.+)/);if(!m)return null;try{const data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  const days={};for(const[k,[area,r,sl]]of Object.entries(data.d))days[k]={area,rainy:!!r,slots:sl.map(x=>{const[a,id]=x.split(":");return{kind:KABBR[a]||"custom",id}}).filter(s=>byId(s.id))};return{prefs:data.p,days}}catch(e){return null}}
+function shareText(){return "המסלול שלי לניו יורק ✈️\n"+dayList().map((d,i)=>`\nיום ${i+1}, ${fmtLong(d)} (${AREAS[S0.days[d].area].name})\n`+timeline(S0.days[d].slots).map(s=>`${hm(s.start)}  ${s.p.name}`).join("\n")).join("\n")}
+$("#shareBtn").onclick=()=>{
+  openDlg("שיתוף המסלול",`<p style="margin:0">שלחו לחברים את המסלול כטקסט, או כקישור שפותח את אותו מסלול בדיוק.</p>
+   <div class="row"><button class="btn ink" id="shText">העתק כטקסט</button><button class="btn" id="shLink">העתק קישור</button>${navigator.share?'<button class="btn cab" id="shNative">שתף…</button>':""}</div>
+   <p class="small muted" style="margin:0">שימו לב: הקישור יעבוד אצל חברים רק אחרי שהאתר יעלה לאינטרנט. עד אז, שתפו כטקסט.</p>`);
+  const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("ההעתקה נחסמה. סמנו והעתיקו ידנית")}};
+  $("#shText").onclick=()=>copy(shareText(),"המסלול הועתק. אפשר להדביק בוואטסאפ");
+  $("#shLink").onclick=()=>copy(shareUrl(),"הקישור הועתק");
+  $("#shNative")&&($("#shNative").onclick=()=>navigator.share({title:"המסלול שלי לניו יורק",text:shareText()}).catch(()=>{}));
+};
+$("#icsBtn").onclick=()=>{
+  const pad=n=>String(n).padStart(2,"0");const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const dt=(d,m)=>`${d.replace(/-/g,"")}T${pad(Math.floor(m/60)%24)}${pad(Math.round(m%60))}00`;
+  const escI=s=>String(s).replace(/([,;\\])/g,"\\$1").replace(/\n/g,"\\n");
+  let out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Travel Planner//NYC//HE","CALSCALE:GREGORIAN"];
+  dayList().forEach(d=>timeline(S0.days[d].slots).forEach((s,j)=>{out.push("BEGIN:VEVENT",`UID:${d}-${j}-${s.p.id}@travel-planner`,`DTSTAMP:${stamp}`,`DTSTART;TZID=America/New_York:${dt(d,s.start)}`,`DTEND;TZID=America/New_York:${dt(d,Math.min(s.start+s.p.dur,23*60+55))}`,`SUMMARY:${escI(KIND[s.kind]+": "+s.p.name)}`,`LOCATION:${escI(s.p.en+", New York")}`,`DESCRIPTION:${escI(s.p.desc)}`,"END:VEVENT")}));
+  out.push("END:VCALENDAR");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/calendar"}));a.download="nyc-trip.ics";document.body.appendChild(a);a.click();a.remove();
+  toast("הקובץ ירד. פתחו אותו כדי להוסיף את המסלול ליומן");
+};
+$("#printBtn").onclick=()=>{
+  const keep=S0.cur;const view=$("#dayView");
+  view.innerHTML="";view.classList.add("print-all");
+  dayList().forEach(d=>{S0.cur=d;renderDay();view.dataset.acc=(view.dataset.acc||"")+$("#dayView").innerHTML});
+  view.innerHTML=view.dataset.acc;delete view.dataset.acc;
+  setTimeout(()=>{window.print();view.classList.remove("print-all");S0.cur=keep;renderDay()},50);
+};
+
+/* ================= EXPLORE ================= */
+let exType="all";
+function renderExploreControls(){
+  $("#areaF").innerHTML=`<option value="">כל השכונות</option>`+Object.entries(AREAS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join("");
+  $("#typeF").innerHTML=[["all","הכל"],["sight","מקומות"],["food","אוכל"],["evening","בלילה"],["hidden","פנינים נסתרות"]].map(([k,v])=>`<button class="fchip" data-type="${k}" aria-pressed="${k===exType}">${v}</button>`).join("");
+}
+function renderExplore(){
+  const q=$("#q").value.trim().toLowerCase(),a=$("#areaF").value;
+  const list=PLACES.filter(p=>(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
+  $("#exCount").textContent=`${list.length} מקומות`;
+  const days=dayList(),inPlan=usedSet(null);
+  $("#exGrid").innerHTML=list.map(p=>`<article class="place"><div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
+    <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span><span class="chip">${"$".repeat(p.price)}</span>`:p.type==="evening"?`<span class="chip">בלילה</span>`:(p.tags||[]).slice(0,2).map(t=>`<span class="chip ${t==="hidden"?"gem":""}">${INTERESTS[t]}</span>`).join("")}${inPlan.has(p.id)?'<span class="chip match">כבר במסלול</span>':""}</div>
+    ${days.length?`<div class="row"><label class="sr-only" for="ad-${p.id}">לאיזה יום להוסיף את ${esc(p.name)}</label><select class="input" id="ad-${p.id}" style="width:auto;min-height:36px;padding:4px 8px">${days.map((d,i)=>`<option value="${d}" ${d===S0.cur?"selected":""}>יום ${i+1}</option>`).join("")}</select><button class="btn sm ink" data-add="${p.id}">הוסף ליום</button></div>`:`<p class="small muted">בנו מסלול כדי להוסיף מקומות.</p>`}
+  </article>`).join("")||`<div class="empty-state">לא נמצאו מקומות. נסו מילה אחרת או הסירו סינון.</div>`;
+}
+$("#q").addEventListener("input",renderExplore);$("#areaF").addEventListener("change",renderExplore);
+$("#typeF").addEventListener("click",e=>{const b=e.target.closest("[data-type]");if(!b)return;exType=b.dataset.type;$$("#typeF .fchip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderExplore()});
+$("#exGrid").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const id=b.dataset.add,d=$("#ad-"+id).value;const before=snapshot();
+  const p=byId(id);S0.days[d].slots.push({kind:p.type==="evening"?"evening":"custom",id});save();renderExplore();renderPlan();
+  undoable(`${p.name} נוסף ליום ${dayIndex(d)+1}`,before)});
+
+/* ================= JOURNAL (photos in IndexedDB) ================= */
+const DB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
+  async all(){const db=await this.open();return new Promise(res=>{const q=db.transaction("p").objectStore("p").getAll();q.onsuccess=()=>res(q.result)})},
+  async add(o){const db=await this.open();return new Promise(res=>{const t=db.transaction("p","readwrite");t.objectStore("p").add(o);t.oncomplete=res})},
+  async del(id){const db=await this.open();return new Promise(res=>{const t=db.transaction("p","readwrite");t.objectStore("p").delete(id);t.oncomplete=res})}};
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.78))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+async function renderJournal(){
+  const days=dayList();if(!days.length){$("#journal").innerHTML=`<div class="empty-state">אחרי שתבנו מסלול, יופיע כאן דף לכל יום בטיול.</div>`;return}
+  let photos=[];try{photos=await DB.all()}catch(e){}
+  $("#journal").innerHTML=days.map((d,i)=>{const ph=photos.filter(p=>p.day===d);return `<section class="jday" aria-labelledby="jh-${d}">
+    <div class="row" style="justify-content:space-between"><h3 id="jh-${d}"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(${lineVar(i)});color:#fff;margin-inline-end:8px">${i+1}</span>${fmtLong(d)}</h3>
+    <div class="moods" role="group" aria-label="איך היה היום?">${MOODS.map(m=>`<button class="mood" data-mood="${m}" data-d="${d}" aria-pressed="${S0.moods[d]===m}" aria-label="מצב רוח ${m}">${m}</button>`).join("")}</div></div>
+    <label for="jn-${d}" style="font-weight:700">מה היה היום?</label>
+    <textarea class="input" id="jn-${d}" data-jnote="${d}" rows="3" placeholder="הרגע הכי טוב, מה אכלנו, מה היה מיותר...">${esc(S0.notes["j"+d]||"")}</textarea>
+    <div class="photos">${ph.map(p=>`<figure class="photo" style="margin:0"><img src="${p.src}" alt="תמונה מיום ${i+1}"><button data-delph="${p.id}" aria-label="מחק תמונה">✕</button></figure>`).join("")}</div>
+    <div><label class="btn sm file-btn">📷 הוסף תמונות<input type="file" accept="image/*" multiple data-photo="${d}"></label></div></section>`}).join("");
+}
+$("#journal").addEventListener("click",async e=>{const m=e.target.closest("[data-mood]");if(m){S0.moods[m.dataset.d]=S0.moods[m.dataset.d]===m.dataset.mood?null:m.dataset.mood;save();$$(`[data-mood][data-d="${m.dataset.d}"]`).forEach(x=>x.setAttribute("aria-pressed",S0.moods[m.dataset.d]===x.dataset.mood));return}
+  const del=e.target.closest("[data-delph]");if(del){await DB.del(+del.dataset.delph);await renderJournal();toast("התמונה נמחקה")}});
+$("#journal").addEventListener("input",e=>{if(e.target.dataset.jnote){S0.notes["j"+e.target.dataset.jnote]=e.target.value;save()}});
+$("#journal").addEventListener("change",async e=>{const d=e.target.dataset.photo;if(!d)return;const files=[...e.target.files];
+  try{for(const f of files)await DB.add({day:d,src:await shrink(f)});await renderJournal();toast(files.length>1?`${files.length} תמונות נוספו`:"התמונה נוספה")}catch(err){toast("לא הצלחנו לשמור את התמונה. נסו קובץ אחר")}});
+
+/* ================= PREP ================= */
+function renderPrep(){
+  const all=PREP.flatMap(g=>g.items),done=all.filter(x=>S0.checks[x]).length;
+  $("#prep").innerHTML=PREP.map((g,gi)=>`<section class="box" aria-labelledby="pg${gi}"><h3 id="pg${gi}">${g.t}</h3><ul class="checks">${g.items.map(it=>`<li><label><input type="checkbox" data-check="${esc(it)}" ${S0.checks[it]?"checked":""}><span>${esc(it)}</span></label></li>`).join("")}</ul></section>`).join("")+
+   `<section class="box" aria-labelledby="pgp"><h3 id="pgp">ההתקדמות שלך</h3><p style="margin:8px 0 0"><b>${done}</b> מתוך ${all.length} משימות</p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}" aria-label="משימות שהושלמו"><i style="width:${Math.round(done/all.length*100)}%"></i></div>
+   <h3 style="margin-top:20px">קישורים רשמיים</h3><ul class="links">${LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}<span class="sr-only"> (נפתח בחלון חדש)</span></a></li>`).join("")}</ul>
+   <p class="small muted">אפריל בניו יורק הוא אביב הפכפך: ימים נעימים לצד ימים קרירים וגשומים. בדקו תחזית שבוע לפני הטיסה.</p></section>`;
+}
+$("#prep").addEventListener("change",e=>{const k=e.target.dataset.check;if(k===undefined)return;S0.checks[k]=e.target.checked;save();const pos=document.activeElement?.dataset.check;renderPrep();if(pos)document.querySelector(`[data-check="${CSS.escape(pos)}"]`)?.focus()});
+
+/* ================= TABS + THEME ================= */
+const tabs=$$(".tab");
+function selectTab(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).classList.toggle("active",on)});
+  if(focus)t.focus();const id=t.id;if(id==="t-explore")renderExplore();if(id==="t-journal")renderJournal();if(id==="t-prep")renderPrep();if(id==="t-plan"&&map)setTimeout(()=>map.invalidateSize(),0)}
+tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t);t.onkeydown=e=>{const n=e.key==="ArrowLeft"?1:e.key==="ArrowRight"?-1:0;if(n){e.preventDefault();selectTab(tabs[(i+n+tabs.length)%tabs.length],true)}if(e.key==="Home"){e.preventDefault();selectTab(tabs[0],true)}if(e.key==="End"){e.preventDefault();selectTab(tabs[tabs.length-1],true)}}});
+function applyTheme(){const dark=S0.theme?S0.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";$("#themeBtn").setAttribute("aria-pressed",dark);$("#themeBtn").textContent=dark?"מצב בהיר":"מצב כהה"}
+$("#themeBtn").onclick=()=>{S0.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save();applyTheme();renderMap()};
+
+/* ================= BOOT ================= */
+applyTheme();initMap();renderExploreControls();
+const shared=parseShare();
+if(shared){$("#shareBanner").hidden=false;
+  $("#importShared").onclick=()=>{S0.prefs=shared.prefs;S0.days=shared.days;S0.cur=Object.keys(shared.days)[0];save();history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true;$("#wizard").hidden=true;$("#planner").hidden=false;renderPlan();toast("המסלול ששותף נטען")};
+  $("#dismissShared").onclick=()=>{history.replaceState(null,"",location.pathname);$("#shareBanner").hidden=true}}
+if(S0.prefs&&Object.keys(S0.days).length){if(!S0.days[S0.cur])S0.cur=dayList()[0];$("#planner").hidden=false;renderPlan()}else openWizard(false);
+</script>
+</body>
+</html>
