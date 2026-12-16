@@ -1012,7 +1012,11 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
   .day-tools{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:2px 12px 6px;scrollbar-width:none}.day-tools>*{flex:none}.day-tools .input{max-width:60vw}.wnav .btn{padding:8px 14px}.mapjump{display:inline-flex!important}}
 .mapjump{display:none}
 .tab-ic{display:none}
+.fr-ic{display:none}
 @media (max-width:640px){
+  .sign-in{flex-wrap:nowrap;gap:8px}.brand{min-width:0;white-space:nowrap}
+  .friends-btn{width:44px;height:44px;min-height:44px;padding:0!important;justify-content:center;flex:none}.fr-ic{display:block}.fr-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #themeBtn{flex:none;min-height:44px}
   .sign{border-bottom-width:4px}.sign-in{padding:10px 14px}.sign-rule{display:none}.brand{font-size:1.125rem}
   .tabs{position:fixed;inset-inline:0;bottom:0;z-index:1500;background:var(--surface);border-top:1px solid var(--rule);padding:0 4px env(safe-area-inset-bottom);gap:0;overflow:visible;max-width:none;margin:0}
   .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink-2);font-size:.75rem;font-weight:600;padding:6px 2px 8px;border-bottom:0;border-top:3px solid transparent;min-height:56px}
@@ -1045,7 +1049,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
 <header class="sign">
   <div class="sign-in">
     <div class="brand"><span class="brand-dot" aria-hidden="true">✈</span><span>Travel Planner</span></div>
-    <a class="icon-btn" href="friends/" style="display:inline-flex;align-items:center;text-decoration:none">ניו יורק עם החברים</a>
+    <a class="icon-btn friends-btn" href="friends/" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none"><svg class="fr-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg><span class="fr-lbl">ניו יורק עם החברים</span></a>
     <button class="icon-btn" id="themeBtn" aria-pressed="false">מצב כהה</button>
   </div>
   <div class="sign-rule" aria-hidden="true"></div>
