@@ -909,7 +909,7 @@ h3{font-size:1.125rem;font-weight:700}
 .wcard h2{margin-bottom:6px}
 .wcard .hint{color:var(--ink-2);margin:0 0 18px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .choice{position:relative}
 .choice input{position:absolute;opacity:0}
 .choice span{display:flex;flex-direction:column;gap:2px;border:2px solid var(--rule);border-radius:var(--r-m);padding:12px 14px;cursor:pointer;min-height:64px;background:var(--surface)}
@@ -1017,6 +1017,20 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
   .stop-actions{gap:5px}.stop-actions .btn{min-height:36px;padding:2px 10px;font-size:.8125rem}
   .day-tools{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:2px 12px 6px;scrollbar-width:none}.day-tools>*{flex:none}.day-tools .input{max-width:60vw}.wnav .btn{padding:8px 14px}.mapjump{display:inline-flex!important}}
 .mapjump{display:none}
+.ico{flex:none;vertical-align:-3px}
+.ichoice{align-items:center;text-align:center;gap:6px!important;justify-content:center}.ichoice .ico{color:var(--ink-2)}
+.choice input:checked+.ichoice .ico{color:var(--ink)}
+.ichip{display:inline-flex;align-items:center;gap:4px}
+.stop .desc{display:none}.stop.open .desc{display:block}
+@media (hover:hover){.stop:hover .desc{display:block}.prow:hover .pdesc{display:-webkit-box}}
+.stop .body{cursor:pointer}
+.hop{gap:4px 10px}.hopm{display:inline-flex;align-items:center;gap:4px}
+.dirlink{display:inline-grid!important;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--rule);color:var(--focus);padding:0!important}
+.dirlink:hover{border-color:var(--focus)}
+.pdesc{display:none!important}@media (hover:hover){.prow:hover .pdesc{display:-webkit-box!important}}
+.sfield .input{padding-inline-start:12px}
+.credits summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;font-weight:600}
+.credits{margin-top:4px}
 .tab-ic{display:none}
 .fr-ic{display:none}
 @media (max-width:640px){
@@ -1098,10 +1112,9 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
   <!-- ===== EXPLORE ===== -->
   <section class="panel" id="p-explore" role="tabpanel" aria-labelledby="t-explore">
     <h2>גלה מקומות</h2>
-    <p class="muted" style="margin:6px 0 0">כל המקומות במאגר. הוסיפו מה שמושך אתכם לאחד מימי הטיול.</p>
     <div class="toolbar">
-      <div class="field" style="flex:1;min-width:220px"><label for="q">חיפוש</label><input class="input" id="q" type="search" placeholder="למשל: פיצה, מוזיאון, ברוקלין"></div>
-      <div class="field"><label for="areaF">שכונה</label><select class="input" id="areaF"></select></div>
+      <div class="field sfield" style="flex:1;min-width:200px"><label for="q" class="sr-only">חיפוש</label><input class="input" id="q" type="search" placeholder="חיפוש: פיצה, מוזיאון, ברוקלין"></div>
+      <div class="field"><label for="areaF" class="sr-only">שכונה</label><select class="input" id="areaF"></select></div>
     </div>
     <div class="filters" id="typeF" role="group" aria-label="סינון לפי סוג"></div>
     <p class="small muted" id="exCount" aria-live="polite" style="margin:12px 0"></p>
@@ -1115,18 +1128,18 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
   <!-- ===== JOURNAL ===== -->
   <section class="panel" id="p-journal" role="tabpanel" aria-labelledby="t-journal">
     <h2>יומן הטיול</h2>
-    <p class="muted" style="margin:6px 0 16px">רושמים כל ערב מה היה, איך הרגשתם, ומעלים תמונות. הכל נשמר רק במכשיר הזה.</p>
+    <div style="height:12px"></div>
     <div class="journal" id="journal"></div>
   </section>
 
   <!-- ===== PREP ===== -->
   <section class="panel" id="p-prep" role="tabpanel" aria-labelledby="t-prep">
     <h2>לפני הטיסה</h2>
-    <p class="muted" style="margin:6px 0 16px">רשימה לסימון ומקורות רשמיים. כדאי לאמת כל דבר באתר הרשמי, כי הכללים משתנים.</p>
+    <div style="height:12px"></div>
     <div class="prep" id="prep"></div>
   </section>
 </main>
-<footer><p class="feedback"><button class="btn sm" id="fbBtn">יש לך הערה או רעיון? ספר לנו</button></p>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
+<footer><p class="feedback"><button class="btn sm" id="fbBtn">יש לך הערה או רעיון? ספר לנו</button></p><details class="credits"><summary>מקורות וקרדיטים</summary>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</details></footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
@@ -1149,6 +1162,14 @@ let AREAS={
 };
 const LINE_COLORS=["--l1","--l2","--l3","--l4","--l5","--l6","--l7"];
 const INTERESTS={landmarks:"אייקונים",museums:"מוזיאונים",nature:"פארקים",views:"תצפיות",shopping:"שכונות וקניות",hidden:"פנינים נסתרות",nightlife:"בילוי בלילה"};
+const IC={
+ landmarks:'<path d="M4 21h16M6 21V10l6-6 6 6v11M10 21v-5h4v5"/>',museums:'<path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18"/>',
+ nature:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>',views:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/>',
+ shopping:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',hidden:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M12 21 9 9l3-6 3 6z"/>',
+ nightlife:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',walk:'<circle cx="13" cy="4" r="1.6"/><path d="m10 21 2-6 3 3v3M9 11l3-3 3 2 2 3M12 8l-1 5"/>',
+ train:'<rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l-2 2M15 20l2 2M9 16v.01M15 16v.01"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
+const ico=(k,s=18)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const INTEREST_HINT={landmarks:"פסל החירות, טיימס סקוור",museums:"המט, MoMA, הוויטני",nature:"סנטרל פארק, ההיי ליין",views:"שקיעה מגובה",shopping:"סוהו, וויליאמסבורג",hidden:"מה שתיירים מפספסים",nightlife:"ברודוויי, ג'אז, סטנדאפ"};
 const CUISINES={pizza:"פיצה",deli:"דלי ובייגל",asian:"אסייתי",italian:"איטלקי",french:"צרפתי",steak:"סטייק",american:"אמריקאי",burger:"המבורגר",street:"אוכל רחוב",fine:"מסעדת שף",dessert:"מאפים",market:"שוק אוכל",local:"מטבח מקומי",seafood:"דגים ופירות ים",veg:"צמחוני וטבעוני",mideast:"מזרח תיכוני",mexican:"מקסיקני",cafe:"בית קפה"};
 const S=(id,name,en,lat,lng,area,tags,dur,indoor,desc)=>({id,name,en,lat,lng,area,type:"sight",tags,dur,indoor,desc});
@@ -1698,12 +1719,12 @@ function openWizard(edit){
 function renderWizard(edit){
   const w=$("#wizard");
   const head=`<div class="hero"><h1>כל עיר,<br>יום אחרי יום.</h1>
-    <p class="sub">ענו על ארבע שאלות קצרות, ותקבלו מסלול מלא: מה לראות בבוקר, איפה לאכול, מאיפה לראות את השקיעה ולאן ללכת בלילה. אחר כך משנים מה שרוצים.</p>
+    <p class="sub">ארבע שאלות, ומקבלים מסלול מלא לכל יום.</p>
     <div class="hero-lines" aria-hidden="true">${LINE_COLORS.map((c,i)=>`<span style="background:var(${c})">${i+1}</span>`).join("")}</div></div>`;
   const steps=edit&&S0.prefs?`<nav class="stepnav" aria-label="חלקי ההעדפות"><ol>${STEP_NAMES.map((n,i)=>`<li><button type="button" data-step="${i}" ${i===wStep?'aria-current="step"':""}>${n}</button></li>`).join("")}</ol></nav>`
     :`<ol class="steps" aria-label="שלב ${wStep+1} מתוך ${STEPS}">${Array.from({length:STEPS},(_,i)=>`<li class="${i<=wStep?"done":""}"></li>`).join("")}</ol>`;
   let body="";
-  if(wStep===0)body=`<h2 id="wh">לאן ומתי?</h2><p class="hint">כל עיר בעולם. ניו יורק נבדקה ידנית, ושאר הערים נבנות מנתונים פתוחים (OpenStreetMap וויקיפדיה).</p>
+  if(wStep===0)body=`<h2 id="wh">לאן ומתי?</h2>
     <div class="field" style="margin-bottom:14px"><label for="wCity" id="wCityL">עיר</label>
       <div class="combo"><input class="input" id="wCity" role="combobox" aria-expanded="false" aria-controls="wCityList" aria-autocomplete="list" autocomplete="off" aria-describedby="wCityNote" value="${esc(draft.city.name)}" placeholder="הקלידו שם עיר, למשל ליסבון">
       <ul id="wCityList" role="listbox" aria-labelledby="wCityL" class="combo-list" hidden></ul></div>
@@ -1711,12 +1732,12 @@ function renderWizard(edit){
       <div class="presets" role="group" aria-label="ערים מוכרות">${PRESETS.map(c=>`<button type="button" class="fchip" data-preset="${c.id}" aria-pressed="${c.id===draft.city.id}">${esc(c.name)}${c.verified?" ✓":""}</button>`).join("")}</div></div>
     <div class="two"><div class="field"><label for="wStart">יום הנחיתה</label><input class="input" type="date" id="wStart" value="${draft.start}"></div>
     <div class="field"><label for="wEnd">יום הטיסה חזרה</label><input class="input" type="date" id="wEnd" value="${draft.end}"></div></div>`;
-  if(wStep===1)body=`<h2 id="wh">מה מושך אתכם?</h2><p class="hint">בחרו כמה שרוצים. לפי הבחירה נקבע אילו מקומות ייכנסו למסלול.</p>
-    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">תחומי עניין</legend><div class="choices">${Object.entries(INTERESTS).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wi" value="${k}" ${draft.interests.includes(k)?"checked":""}><span><b>${v}</b><em>${INTEREST_HINT[k]}</em></span></label>`).join("")}</div></fieldset>`;
-  if(wStep===2)body=`<h2 id="wh">מה אתם אוהבים לאכול?</h2><p class="hint">מסעדות מהסוג שבחרתם יקבלו עדיפות. אם לא תבחרו כלום, נבחר לפי מרחק בלבד.</p>
+  if(wStep===1)body=`<h2 id="wh">מה מושך אתכם?</h2>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">תחומי עניין</legend><div class="choices">${Object.entries(INTERESTS).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wi" value="${k}" ${draft.interests.includes(k)?"checked":""}><span class="ichoice">${ico(k,28)}<b>${v}</b><span class="sr-only">, ${INTEREST_HINT[k]}</span></span></label>`).join("")}</div></fieldset>`;
+  if(wStep===2)body=`<h2 id="wh">מה אתם אוהבים לאכול?</h2>
     <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">סוגי אוכל</legend><div class="choices">${Object.entries(CUISINES).filter(([k])=>draft.city.verified?!["local","seafood","veg","mideast","mexican","cafe"].includes(k):true).map(([k,v])=>`<label class="choice"><input type="checkbox" name="wc" value="${k}" ${draft.cuisines.includes(k)?"checked":""}><span><b>${v}</b></span></label>`).join("")}</div></fieldset>
     ${draft.city.verified?"":`<label class="choice" style="margin-top:14px;display:block"><input type="checkbox" id="wKosher" ${draft.kosher?"checked":""}><span><b>רק מסעדות כשרות</b><em>לפי תיוג ב-OpenStreetMap. התיוג חלקי, אז יהיו פחות אפשרויות, וכדאי לוודא תעודה במקום.</em></span></label>`}`;
-  if(wStep===3)body=`<h2 id="wh">באיזה קצב?</h2><p class="hint">הקצב קובע כמה מקומות ייכנסו לכל יום${draft.city.verified?", והתקציב קובע אילו מסעדות יופיעו":""}.</p>
+  if(wStep===3)body=`<h2 id="wh">באיזה קצב?</h2>
     <fieldset style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:700;margin-bottom:8px">קצב</legend><div class="choices">${[["relaxed","רגוע","2 מקומות ביום, בלי ארוחת בוקר"],["normal","מאוזן","3 מקומות ביום"],["intense","מקסימום","4 מקומות ביום"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wp" value="${k}" ${draft.pace===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>
     ${draft.city.verified?"":`<p class="small muted" style="margin:0">ב${esc(draft.city.name)} אין במאגר הפתוח מידע על מחירים, לכן אין כאן בחירת תקציב.</p>`}
     <fieldset style="border:0;padding:0;margin:0" ${draft.city.verified?"":"hidden"}><legend style="font-weight:700;margin-bottom:8px">תקציב לארוחה</legend><div class="choices">${[["1","$","זול"],["2","$$","בינוני"],["3","$$$","גבוה"],["4","$$$$","בלי הגבלה"]].map(([k,b,e])=>`<label class="choice"><input type="radio" name="wb" value="${k}" ${draft.budget===k?"checked":""}><span><b>${b}</b><em>${e}</em></span></label>`).join("")}</div></fieldset>`;
@@ -1731,7 +1752,7 @@ function renderWizard(edit){
   $$("[data-step]").forEach(b=>b.onclick=()=>{const to=+b.dataset.step;if(to===wStep)return;readStep();if(stepInvalid())return;wDir=to>wStep?"fwd":"back";wStep=to;renderWizard(edit);focusWiz()});
   wDir=null;if(wStep===0)bindCombo();
 }
-function cityNote(c){return c.verified?"✓ עיר מאומתת: 72 מקומות שנבדקו ידנית, כולל מחירים משוערים.":`נבחר: ${c.full||c.name+(c.country?", "+c.country:"")}. הנתונים ייאספו מ-OpenStreetMap ומוויקיפדיה.`}
+function cityNote(c){return c.verified?"✓ 72 מקומות שנבדקו ידנית":`${c.full||c.name+(c.country?", "+c.country:"")} · נתונים פתוחים`}
 function setCity(c){draft.city=c;$("#wCity").value=c.name;$("#wCityNote").textContent=cityNote(c);$$("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.preset===c.id));closeCombo()}
 let comboT=null,comboRes=[],comboIdx=-1;
 function closeCombo(){const l=$("#wCityList");if(!l)return;l.hidden=true;$("#wCity").setAttribute("aria-expanded","false");$("#wCity").removeAttribute("aria-activedescendant");comboIdx=-1}
@@ -1810,8 +1831,7 @@ function renderTicket(){
 }
 function backHome(tl,c){const h=P().hotel;if(!h||!tl.length)return"";const last=tl[tl.length-1].p,k=km(last,h),tr=travel(k);
   return`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div><div class="hop">🏨 חזרה למלון: ${tr.mode==="walk"?"הליכה":"רכבת או מונית"} של כ-${tr.min} דק' (${k.toFixed(1)} ק"מ) · <a href="${gmapsDir(last,h,tr.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל המלון, נפתח בחלון חדש</span></a></div></li>`}
-function tipCard(){if(S0.tipSeen)return"";
-  return`<aside class="tip" aria-label="טיפ"><p>לוחצים על שם של מקום כדי לראות פרטים, ועל <b>⋯</b> כדי להחליף, להזיז או להסיר. את המקומות שחובה לראות ואת המלון מוסיפים מהכפתורים למעלה.</p><button class="btn sm" id="tipDone">הבנתי</button></aside>`}
+function tipCard(){return""}
 function renderLines(){
   $("#lines").innerHTML=dayList().map((d,i)=>`<li style="--i:${i}"><button class="bullet" style="--c:var(${lineVar(i)})" aria-pressed="${d===S0.cur}" data-day="${d}">
     <span class="dot" aria-hidden="true">${i+1}</span><span>יום ${i+1}${S0.days[d]?.rainy?' <span class="rain" aria-label="יום גשום">☔</span>':""}<span class="when">${fmtShort(d)} · ${esc(AREAS[S0.days[d]?.area]?.name||"")}${wxFor(d)?` <span aria-hidden="true">${WX_ICON(wxFor(d).code)}</span>`:""}</span></span></button></li>`).join("");
@@ -1832,9 +1852,8 @@ function renderDay(){
     {const w=hoursWarn(p,d,s.start);if(w)chips.unshift(`<span class="chip warn"><span aria-hidden="true">⚠ </span>${w}</span>`)}
     if(p.famous)chips.push(`<span class="chip">מהמפורסמים בעיר</span>`);if(p.kosher)chips.push(`<span class="chip match">כשר לפי OSM</span>`);
     if(p.tags&&p.tags.includes("hidden"))chips.push(`<span class="chip gem">פנינה נסתרת</span>`);
-    if(p.indoor&&p.type==="sight")chips.push(`<span class="chip">בפנים</span>`);
-    chips.push(`<span class="chip">כ-${p.dur} דק'</span>`);
-    const hop=s.hop?`<div class="hop">${s.hop.fromHotel?"🏨 מהמלון: ":""}${s.hop.mode==="walk"?"🚶 הליכה":"🚇 רכבת או מונית"} של כ-${s.hop.min} דק' (${s.hop.km.toFixed(1)} ק"מ) · <a href="${gmapsDir(s.prev,p,s.hop.mode)}" target="_blank" rel="noopener">הוראות הגעה<span class="sr-only"> אל ${esc(p.name)}, נפתח בחלון חדש</span></a></div>`:"";
+    chips.push(`<span class="chip ichip">${ico("clock",14)}${p.dur>=60&&p.dur%30===0?(p.dur/60)+" שע׳":p.dur+" דק׳"}</span>`);
+    const hop=s.hop?`<div class="hop">${s.hop.fromHotel?"🏨 ":""}<span class="hopm" title="${s.hop.km.toFixed(1)} ק״מ">${ico(s.hop.mode==="walk"?"walk":"train",16)}<span class="sr-only">${s.hop.mode==="walk"?"הליכה":"רכבת או מונית"} של </span>${s.hop.min} דק׳</span><a class="dirlink" href="${gmapsDir(s.prev,p,s.hop.mode)}" target="_blank" rel="noopener" title="הוראות הגעה">${ico("nav",16)}<span class="sr-only">הוראות הגעה אל ${esc(p.name)}, נפתח בחלון חדש</span></a></div>`:"";
     return `${hop?`<li class="stop hopli" style="--c:var(${c})"><div></div><div class="rail"></div>${hop}</li>`:""}
     <li class="stop ${meal?"meal":""} ${s.kind==="evening"?"evening":""} ${j===nextJ?"is-next":""}" style="--c:var(${c});--i:${j}" draggable="true" data-j="${j}" data-id="${p.id}" id="stop-${j}">
       <div class="t">${hm(s.start)}</div><div class="rail"><span class="station" aria-hidden="true"></span></div>
@@ -1844,7 +1863,7 @@ function renderDay(){
         </div><button class="more-btn" data-act="${j}" aria-haspopup="dialog" aria-label="פעולות: ${esc(p.name)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></li>`}).join("");
   $("#dayView").innerHTML=`<article class="day-card" aria-labelledby="dayH">
     <div class="day-head"><span class="dot" style="--c:var(${c})" aria-hidden="true">${i+1}</span>
-      <div class="day-title"><h2 id="dayH">יום ${i+1}, ${fmtLong(d)}</h2><p>${esc(AREAS[day.area].name)} · ${tl.length} עצירות${tl.length?`, מ-${hm(tl[0].start)} עד ${hm(tl[tl.length-1].start+tl[tl.length-1].p.dur)}`:""}</p>${wxFor(d)?`<p class="wx">${wxLine(d)}</p>`:""}</div></div>
+      <div class="day-title"><h2 id="dayH">יום ${i+1}, ${fmtLong(d)}</h2><p>${esc(AREAS[day.area].name)}${tl.length?` · <span dir="ltr">${hm(tl[0].start)}–${hm(tl[tl.length-1].start+tl[tl.length-1].p.dur)}</span>`:""}</p>${wxFor(d)?`<p class="wx">${wxLine(d)}</p>`:""}</div></div>
     <div class="day-tools">
       <button class="btn sm toggle" id="rainBtn" aria-pressed="${day.rainy}">☔ יום גשום</button>
       <label class="sr-only" for="areaSel">שכונה ליום הזה</label>
@@ -1904,7 +1923,7 @@ function mustChoices(){
   const must=mustSet();return[...sights.filter(p=>must.has(p.id)&&!top.includes(p)),...top]}
 function mustDialog(){
   const must=mustSet(),list=mustChoices();
-  openDlg(`מה חובה לראות ב${CITY.name}?`,`<p class="muted" style="margin:0">מסמנים את מה שאסור לפספס. המסלול ייבנה מחדש כך שכל אלה ייכנסו, כל אחד ביום של השכונה שלו.${CITY.verified?"":" הרשימה מסודרת לפי כמה המקום מפורסם."}</p>
+  openDlg(`מה חובה לראות ב${CITY.name}?`,`<p class="muted" style="margin:0">מסמנים, והמסלול נבנה סביבם.</p>
     <form id="mustForm"><fieldset class="must-grid"><legend class="sr-only">מקומות</legend>${list.map(p=>`<label class="must-item">
       <input type="checkbox" name="m" value="${esc(p.id)}" ${must.has(p.id)?"checked":""}>
       ${p.img?`<img src="${esc(p.img.src)}" alt="" loading="lazy">`:`<span class="noimg" aria-hidden="true">${esc((p.name||"?").trim()[0])}</span>`}
@@ -1972,7 +1991,7 @@ function detail(id){
     <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)} (הערכה)</span>`:""}${p.kosher?'<span class="chip match">כשר לפי OSM</span>':""}`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
     ${used?`<p style="margin:0"><b>במסלול:</b> יום ${dayIndex(used[0])+1}</p>`:""}
     <div class="row"><a class="btn ink" href="${gmapsSearch(p)}" target="_blank" rel="noopener">ביקורות ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a>${p.wiki?`<a class="btn" href="${esc(p.wiki)}" target="_blank" rel="noopener">ויקיפדיה<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}${p.web&&/^https?:\/\//.test(p.web)?`<a class="btn" href="${esc(p.web)}" target="_blank" rel="noopener">אתר המקום<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}</div>
-    <p class="small muted" style="margin:0">${CITY.verified?"אין כאן דירוגים, כי אין לנו מקור מאומת ועדכני.":"המידע מ-OpenStreetMap ומוויקיפדיה (CC BY-SA). אין כאן דירוגים, כי במאגר הפתוח אין כאלה."} בדקו לפני שאתם מגיעים.</p>
+    <p class="small muted" style="margin:0">אין כאן דירוגים. כדאי לבדוק לפני שמגיעים.</p>
     <div class="row"><button class="btn sm" data-report="${esc(p.id)}">דיווח על טעות במקום הזה</button></div>`);
 }
 function stopActs(j){
@@ -1997,7 +2016,7 @@ function decide(j){
   const used=usedSet(null);used.delete(s.id);
   const opts=PLACES.filter(p=>p.type==="food"&&!hiddenP(p)&&p.meals.includes(kind)&&!used.has(p.id)).map(p=>({p,sc:scoreFood(p,from)})).sort((a,b)=>b.sc.total-a.sc.total).slice(0,3);
   if(!opts.length){toast("אין עוד מסעדות במאגר שמתאימות לארוחה הזו");return}
-  openDlg(`איפה אוכלים? ${KIND[kind]}, יום ${dayIndex(d)+1}`,`<p style="margin:0" class="muted">שלוש האפשרויות הכי מתאימות לך, ליד ${esc(from.name)}. ככה מחושבת ההתאמה: סוג האוכל שאתה אוהב (עד 45), המרחק מהעצירה הקודמת (עד 35) והתקציב (20).</p>
+  openDlg(`איפה אוכלים? ${KIND[kind]}, יום ${dayIndex(d)+1}`,`<p style="margin:0" class="muted">3 הכי מתאימות ליד ${esc(from.name)}: טעם, מרחק ותקציב.</p>
     ${opts.map((o,k)=>`<div class="option ${k===0?"best":""}"><div class="row" style="justify-content:space-between"><h3>${esc(o.p.name)}${o.p.id===s.id?' <span class="chip">כרגע במסלול</span>':""}</h3><span class="chip">${CUISINES[o.p.cuisine]}${price(o.p)?" · "+price(o.p):""}</span></div>
       <div class="score"><b>${o.sc.total}%</b><div class="bar" aria-hidden="true"><i style="width:${o.sc.total}%"></i></div></div>
       <ul class="why-list"><li>${P().cuisines.includes(o.p.cuisine)?"✓ סוג אוכל שסימנת":"סוג אוכל שלא סימנת"}</li><li>${o.sc.k.toFixed(1)} ק"מ מהעצירה הקודמת</li><li>${o.p.price==null?"מחיר לא ידוע (אין מידע במאגר הפתוח)":o.sc.budget?"✓ בתקציב שבחרת":"מעל התקציב שבחרת"}</li></ul>
@@ -2017,7 +2036,7 @@ function stopAction(b){const d=S0.cur,day=S0.days[d],sl=day.slots;const fx=j=>se
   return false}
 
 $("#dayView").addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;const d=S0.cur,day=S0.days[d],sl=day.slots;
+  const b=e.target.closest("button");if(!b){const st=e.target.closest(".stop:not(.hopli)");if(st&&!e.target.closest("a,textarea,select"))st.classList.toggle("open");return}const d=S0.cur,day=S0.days[d],sl=day.slots;
   if(b.dataset.detail)return detail(b.dataset.detail);
   if(b.dataset.open==="must")return mustDialog();
   if(b.dataset.open==="hotel")return hotelDialog();
@@ -2218,8 +2237,7 @@ function renderPrep(){
   const PREP=prepGroups(),LINKS=prepLinks();const all=PREP.flatMap(g=>g.items),done=all.filter(x=>S0.checks[x]).length;
   $("#prep").innerHTML=PREP.map((g,gi)=>`<section class="box" aria-labelledby="pg${gi}"><h3 id="pg${gi}">${g.t}</h3><ul class="checks">${g.items.map(it=>`<li><label><input type="checkbox" data-check="${esc(it)}" ${S0.checks[it]?"checked":""}><span>${esc(it)}</span></label></li>`).join("")}</ul></section>`).join("")+
    `<section class="box" aria-labelledby="pgp"><h3 id="pgp">ההתקדמות שלך</h3><p style="margin:8px 0 0"><b>${done}</b> מתוך ${all.length} משימות</p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}" aria-label="משימות שהושלמו"><i style="width:${Math.round(done/all.length*100)}%"></i></div>
-   <h3 style="margin-top:20px">קישורים שימושיים</h3><ul class="links">${LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}<span class="sr-only"> (נפתח בחלון חדש)</span></a></li>`).join("")}</ul>
-   <p class="small muted">בדקו תחזית מזג אוויר שבוע לפני הטיסה, ועדכנו את המזוודה בהתאם.</p></section>`;
+   <h3 style="margin-top:20px">קישורים שימושיים</h3><ul class="links">${LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}<span class="sr-only"> (נפתח בחלון חדש)</span></a></li>`).join("")}</ul></section>`;
 }
 $("#prep").addEventListener("change",e=>{const k=e.target.dataset.check;if(k===undefined)return;S0.checks[k]=e.target.checked;save();const pos=document.activeElement?.dataset.check;renderPrep();if(pos)document.querySelector(`[data-check="${CSS.escape(pos)}"]`)?.focus()});
 
