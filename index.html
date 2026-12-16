@@ -984,8 +984,8 @@ dialog::backdrop{background:rgba(15,21,27,.55)}
 .why-list{margin:0;padding-inline-start:18px;font-size:.875rem;color:var(--ink-2)}
 
 /* toast + banner */
-.toast{position:fixed;bottom:20px;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100vw - 24px);transform:translateY(calc(100% + 40px));background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:var(--r-m);font-weight:600;z-index:3000;transition:transform .25s;max-width:92vw;display:flex;gap:12px;align-items:center}
-.toast.show{transform:translateY(0)}
+.toast{position:fixed;bottom:20px;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100vw - 24px);transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:var(--r-m);font-weight:600;z-index:3000;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;display:flex;gap:12px;align-items:center}
+.toast.show{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 .toast button{background:var(--cab);color:var(--cab-ink);border:0;border-radius:var(--r-pill);padding:4px 12px;font-weight:700;cursor:pointer;min-height:32px}
 .banner{background:var(--cab);color:var(--cab-ink);padding:12px 20px}
 .banner .in{max-width:1320px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
