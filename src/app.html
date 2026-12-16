@@ -186,9 +186,22 @@ h3{font-size:1.125rem;font-weight:700}
 .field label{display:block;font-weight:700;font-size:.875rem;margin-bottom:4px}
 .input,select.input,textarea.input{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--ink-2);border-radius:var(--r-s);background:var(--surface)}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:640px){.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:2px 14px 6px;scrollbar-width:none}.fchip{flex:none}.toolbar{margin:10px 0 12px}.prow{padding:10px 12px;gap:10px}.pthumb{width:48px;height:48px}}
 .fchip{border:1.5px solid var(--rule);background:var(--surface);border-radius:var(--r-pill);padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600}
 .fchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.plist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m)}
+.prow{display:flex;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--rule)}.prow:first-child{border-top:0}
+.pthumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--rule)}
+.pthumb.nodot{background:color-mix(in srgb,var(--c) 18%,var(--surface));border:3px solid var(--c);box-sizing:border-box}
+.pmain{flex:1;min-width:0}.pmain h3{font-size:1rem;margin:0}
+.plink{all:unset;cursor:pointer;font-weight:800}.plink:hover{text-decoration:underline}.plink:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.pmeta{margin:0;font-size:.8125rem;color:var(--ink-2)}.gemtxt{color:var(--warn);font-weight:600}
+.pdesc{margin:2px 0 0;font-size:.875rem;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.addbtn{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--ink);color:var(--surface);display:grid;place-items:center;cursor:pointer}
+.inplan{flex:none;font-size:.8125rem;font-weight:700;color:var(--ok);text-align:center;line-height:1.3;min-width:44px}
+.dayno{width:26px;height:26px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;font-size:.8125rem;flex:none}
+.jdays{margin-bottom:14px}
 .place{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:16px;display:flex;flex-direction:column;gap:6px}
 .place .area-tag{font-size:.8125rem;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--ink-2)}
 .place .area-tag i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -196,7 +209,7 @@ h3{font-size:1.125rem;font-weight:700}
 .place p{margin:0;color:var(--ink-2);font-size:.875rem;flex:1}
 
 /* ============ Journal ============ */
-.journal{display:grid;gap:16px}
+.journal{display:block;max-width:900px}
 .jday{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:18px;display:grid;gap:10px}
 .moods{display:flex;gap:6px;flex-wrap:wrap}
 .mood{font-size:.875rem;font-weight:600;min-height:44px;padding:4px 14px 4px 12px;border-radius:var(--r-pill);border:2px solid var(--rule);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.mood span{font-size:1.25rem}
@@ -418,7 +431,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
     </div>
     <div class="filters" id="typeF" role="group" aria-label="סינון לפי סוג"></div>
     <p class="small muted" id="exCount" aria-live="polite" style="margin:12px 0"></p>
-    <div class="grid" id="exGrid"></div>
+    <ul class="plist" id="exGrid"></ul>
   </section>
 
   <!-- ===== JOURNAL ===== -->
@@ -1417,17 +1430,20 @@ function renderExplore(){
   const list=PLACES.filter(p=>(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
   $("#exCount").textContent=`${list.length} מקומות`;
   const days=dayList(),inPlan=usedSet(null);
-  $("#exGrid").innerHTML=list.map(p=>`<article class="place">${p.img?`<img class="pimg" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:""}<div class="area-tag"><i style="background:var(${AREAS[p.area].c})"></i>${esc(AREAS[p.area].name)}</div>
-    <h3><bdi>${esc(p.name)}</bdi></h3><p${langAttr(p)}>${esc(p.desc)}</p>
-    <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)}</span>`:""}`:p.type==="evening"?`<span class="chip">בלילה</span>`:(p.tags||[]).slice(0,2).map(t=>`<span class="chip ${t==="hidden"?"gem":""}">${INTERESTS[t]}</span>`).join("")}${inPlan.has(p.id)?'<span class="chip match">כבר במסלול</span>':""}</div>
-    ${days.length?`<div class="row"><label class="sr-only" for="ad-${p.id}">לאיזה יום להוסיף את ${esc(p.name)}</label><select class="input" id="ad-${p.id}" style="width:auto;min-height:36px;padding:4px 8px">${days.map((d,i)=>`<option value="${d}" ${d===S0.cur?"selected":""}>יום ${i+1}</option>`).join("")}</select><button class="btn sm ink" data-add="${p.id}">הוסף ליום</button></div>`:`<p class="small muted">בנו מסלול כדי להוסיף מקומות.</p>`}
-  </article>`).join("")||`<div class="empty-state">לא נמצאו מקומות. נסו מילה אחרת או הסירו סינון.</div>`;
+  const where=id=>{for(const[d,v]of Object.entries(S0.days))if(v.slots.some(x=>x.id===id))return dayIndex(d)+1;return 0};
+  $("#exGrid").innerHTML=list.map(p=>{const tags=p.type==="food"?[CUISINES[p.cuisine],price(p)].filter(Boolean):p.type==="evening"?["בלילה"]:(p.tags||[]).slice(0,2).map(t=>INTERESTS[t]);const w=inPlan.has(p.id)?where(p.id):0;
+    return`<li class="prow">${p.img?`<img class="pthumb" src="${esc(p.img.src)}" alt="" loading="lazy" decoding="async">`:`<span class="pthumb nodot" style="--c:var(${AREAS[p.area].c})" aria-hidden="true"></span>`}
+    <div class="pmain"><h3><button class="plink" data-detail="${p.id}"><bdi>${esc(p.name)}</bdi></button></h3><p class="pmeta">${esc(AREAS[p.area].name)}${tags.length?" · "+tags.map(esc).join(" · "):""}</p><p class="pdesc"${langAttr(p)}>${esc(p.desc)}</p></div>
+    ${w?`<span class="inplan">במסלול<br>יום ${w}</span>`:days.length?`<button class="addbtn" data-add="${p.id}" aria-label="הוסף את ${esc(p.name)} ליום בטיול"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:""}</li>`}).join("")||`<li class="empty-state">לא נמצאו מקומות. נסו מילה אחרת או הסירו סינון.</li>`;
 }
 $("#q").addEventListener("input",renderExplore);$("#areaF").addEventListener("change",renderExplore);
 $("#typeF").addEventListener("click",e=>{const b=e.target.closest("[data-type]");if(!b)return;exType=b.dataset.type;$$("#typeF .fchip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderExplore()});
-$("#exGrid").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const id=b.dataset.add,d=$("#ad-"+id).value;const before=snapshot();
-  const p=byId(id);S0.days[d].slots.push({kind:p.type==="evening"?"evening":"custom",id});save();renderExplore();renderPlan();
-  undoable(`${p.name} נוסף ליום ${dayIndex(d)+1}`,before)});
+$("#exGrid").addEventListener("click",e=>{const dt=e.target.closest("[data-detail]");if(dt)return detail(dt.dataset.detail);
+  const b=e.target.closest("[data-add]");if(!b)return;const id=b.dataset.add,p=byId(id);
+  openDlg(`להוסיף את ${p.name}?`,`<p class="acts-sub">באיזה יום?</p><div class="acts">${dayList().map((d,i)=>`<button class="btn" data-addto="${d}" data-id="${id}"><span class="dayno" style="background:var(${lineVar(i)})">${i+1}</span>${fmtLong(d)} · ${esc(AREAS[S0.days[d]?.area]?.name||"")}</button>`).join("")}</div>`)});
+$("#dlgBody").addEventListener("click",e=>{const b=e.target.closest("[data-addto]");if(!b)return;const d=b.dataset.addto,id=b.dataset.id,p=byId(id),before=snapshot();
+  S0.days[d].slots.push({kind:p.type==="evening"?"evening":"custom",id});save();dlg.close();renderExplore();renderPlan();undoable(`${p.name} נוסף ליום ${dayIndex(d)+1}`,before);
+  setTimeout(()=>{const r=[...$$("#exGrid .prow")].find(li=>li.querySelector(`[data-detail="${id}"]`));r?.querySelector(".plink")?.focus()},0)});
 
 /* ================= JOURNAL (photos in IndexedDB) ================= */
 const DB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
@@ -1435,10 +1451,13 @@ const DB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(th
   async add(o){const db=await this.open();return new Promise(res=>{const t=db.transaction("p","readwrite");t.objectStore("p").add(o);t.oncomplete=res})},
   async del(id){const db=await this.open();return new Promise(res=>{const t=db.transaction("p","readwrite");t.objectStore("p").delete(id);t.oncomplete=res})}};
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.78))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+let jDay=null;
 async function renderJournal(){
   const days=dayList();if(!days.length){$("#journal").innerHTML=`<div class="empty-state">אחרי שתבנו מסלול, יופיע כאן דף לכל יום בטיול.</div>`;return}
   let photos=[];try{photos=await DB.all()}catch(e){}
-  $("#journal").innerHTML=days.map((d,i)=>{const ph=photos.filter(p=>p.day===d);return `<section class="jday" aria-labelledby="jh-${d}">
+  if(!days.includes(jDay)){const n=new Date(),t=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;jDay=days.includes(t)?t:days.includes(S0.cur)?S0.cur:days[0]}
+  const strip=`<ul class="lines jdays" aria-label="בחירת יום ביומן">${days.map((d,i)=>`<li><button class="bullet" style="--c:var(${lineVar(i)})" aria-pressed="${d===jDay}" data-jday="${d}"><span class="dot" aria-hidden="true">${i+1}</span><span>יום ${i+1}${S0.moods[d]||S0.notes["j"+d]?' <span aria-label="יש רשומה">✓</span>':""}<span class="when">${fmtShort(d)}</span></span></button></li>`).join("")}</ul>`;
+  $("#journal").innerHTML=strip+days.map((d,i)=>{if(d!==jDay)return"";const ph=photos.filter(p=>p.day===d);return `<section class="jday" aria-labelledby="jh-${d}">
     <div class="row" style="justify-content:space-between"><h3 id="jh-${d}"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(${lineVar(i)});color:#fff;margin-inline-end:8px">${i+1}</span>${fmtLong(d)}</h3>
     <div class="moods" role="group" aria-label="איך היה היום?">${MOODS.map(m=>`<button class="mood" data-mood="${m}" data-d="${d}" aria-pressed="${S0.moods[d]===m}"><span aria-hidden="true">${m}</span> ${MOOD_TXT[m]}</button>`).join("")}</div></div>
     <label for="jn-${d}" style="font-weight:700">מה היה היום?</label>
@@ -1446,7 +1465,8 @@ async function renderJournal(){
     <div class="photos">${ph.map(p=>`<figure class="photo" style="margin:0"><img src="${p.src}" alt="תמונה מיום ${i+1}"><button data-delph="${p.id}" aria-label="מחק תמונה">✕</button></figure>`).join("")}</div>
     <div><label class="btn sm file-btn">📷 הוסף תמונות<input type="file" accept="image/*" multiple data-photo="${d}"></label></div></section>`}).join("");
 }
-$("#journal").addEventListener("click",async e=>{const m=e.target.closest("[data-mood]");if(m){S0.moods[m.dataset.d]=S0.moods[m.dataset.d]===m.dataset.mood?null:m.dataset.mood;save();$$(`[data-mood][data-d="${m.dataset.d}"]`).forEach(x=>x.setAttribute("aria-pressed",S0.moods[m.dataset.d]===x.dataset.mood));return}
+$("#journal").addEventListener("click",async e=>{const jd=e.target.closest("[data-jday]");if(jd){jDay=jd.dataset.jday;await renderJournal();$(`[data-jday="${jDay}"]`)?.focus();return}
+  const m=e.target.closest("[data-mood]");if(m){S0.moods[m.dataset.d]=S0.moods[m.dataset.d]===m.dataset.mood?null:m.dataset.mood;save();$$(`[data-mood][data-d="${m.dataset.d}"]`).forEach(x=>x.setAttribute("aria-pressed",S0.moods[m.dataset.d]===x.dataset.mood));return}
   const del=e.target.closest("[data-delph]");if(del){await DB.del(+del.dataset.delph);await renderJournal();toast("התמונה נמחקה")}});
 $("#journal").addEventListener("input",e=>{if(e.target.dataset.jnote){S0.notes["j"+e.target.dataset.jnote]=e.target.value;save()}});
 $("#journal").addEventListener("change",async e=>{const d=e.target.dataset.photo;if(!d)return;const files=[...e.target.files];
