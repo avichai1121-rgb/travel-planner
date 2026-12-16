@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניו יורק עם החברים · Travel Planner</title>
+<meta name="description" content="מה החברים בחרו לעשות בכל יום של הטיול לניו יורק באפריל 2027">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--sub:#595959;--line:#e3e3e3;--card:#f5f5f3;--sign:#141414;--cab:#fccc0a}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--ink:#f2f2f2;--sub:#b3b3b3;--line:#2e2e2e;--card:#1c1c1c}}
+:root[data-theme=light]{--bg:#fff;--ink:#141414;--sub:#595959;--line:#e3e3e3;--card:#f5f5f3}
+:root[data-theme=dark]{--bg:#111;--ink:#f2f2f2;--sub:#b3b3b3;--line:#2e2e2e;--card:#1c1c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:12px;top:12px;background:#fff;color:#000;padding:8px 12px;z-index:9}
+header{background:var(--sign);color:#fff;border-bottom:6px solid var(--cab)}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header .in{padding-block:16px 22px;display:grid;gap:10px}
+.back{color:#e0e0e0;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;width:max-content}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+header p{margin:0;color:#d6d6d6;max-width:64ch}
+.cta{display:inline-flex;align-items:center;min-height:44px;background:var(--cab);color:#141414;font-weight:700;border-radius:99px;padding:0 20px;text-decoration:none;width:max-content}
+.meta{font-size:14px;color:#c4c4c4}
+.bul{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:800;color:#fff;flex:none}
+.bul.dk{color:#141414}
+section{padding-block:28px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(22px,3vw,30px);margin:0;line-height:1.15}
+.dh{display:flex;gap:12px;align-items:center}
+.ds{color:var(--sub);margin:6px 0 16px;max-width:70ch}
+.plan{display:grid;gap:2px;margin-top:14px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
+.row .none{color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.opt{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start;border:2px solid transparent}
+.opt.top{border-color:var(--c)}
+.opt h3{margin:0;font-size:18px;line-height:1.25}
+.en{color:var(--sub);font-size:14px}
+.opt p{margin:0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--sub)}
+.tags span{border:1px solid var(--line);border-radius:99px;padding:1px 10px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bar i{display:block}
+.cnt{font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px}
+.cnt b{color:var(--ink)}
+.badge{font-size:13px;font-weight:700;background:var(--cab);color:#141414;border-radius:6px;padding:1px 8px;width:max-content}
+.opt a{font-size:14px}
+footer .in{padding-block:24px;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן</a>
+<header><div class="in">
+ <a class="back" href="../">→ חזרה ל-Travel Planner</a>
+ <h1>ניו יורק עם החברים</h1>
+ <p>מה בא לנו לעשות בכל יום של הטיול. ההצבעה עצמה נעשית בלוח המשותף, והדף הזה מציג את התוצאות האחרונות שעודכנו.</p>
+ <a class="cta" id="vote" href="#">להצבעה בלוח המשותף</a>
+ <span class="meta" id="meta">טוען...</span>
+</div></header>
+<main id="main" class="in">
+ <section aria-labelledby="ph"><h2 id="ph">המסלול של הקבוצה</h2>
+  <p class="ds">שלוש האפשרויות המובילות בכל יום. ניקוד: חובה 3, בא לי 2, אפשר 1, לא בשבילי מינוס 2. מה שמישהו סימן כחובה תמיד נכנס.</p>
+  <div class="plan" id="plan"></div></section>
+ <div id="days"></div>
+</main>
+<footer><div class="in">שמות החברים לא מוצגים כאן, כי הדף ציבורי. רואים רק כמה הצביעו בעד ונגד.</div></footer>
+<script>
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PTS={must:3,yes:2,ok:1,no:-2};
+const COL={must:"#fccc0a",yes:"#00933c",ok:"#8fb8a0",no:"#ee352e"};
+const $=id=>document.getElementById(id);
+const maps=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+" New York");
+function render(D){
+ $("vote").href=/^https:\/\//.test(D.board)?D.board:"#";
+ const [y,m,d]=String(D.updated).split("-");
+ $("meta").textContent=(D.voters?`${D.voters} חברים הצביעו`:"עוד אף אחד לא הצביע")+` · עודכן ב-${+d}.${+m}.${y}`;
+ const T=id=>{const v=D.votes[id]||{},t={must:+v.must||0,yes:+v.yes||0,ok:+v.ok||0,no:+v.no||0};t.score=Object.keys(PTS).reduce((s,k)=>s+t[k]*PTS[k],0);return t};
+ const opts=day=>day.o.concat((D.ideas||[]).filter(i=>i.day===day.id).map(i=>({...i,idea:1})));
+ const ranked=day=>opts(day).map(o=>({o,t:T(o.id)})).filter(x=>x.t.score>0||x.t.must).sort((a,b)=>(b.t.must>0)-(a.t.must>0)||b.t.score-a.t.score);
+ const bul=d=>`<span class="bul${d.dk?" dk":""}" style="background:${esc(d.c)}" aria-hidden="true">${esc(d.n)}</span>`;
+ $("plan").innerHTML=D.days.map(d=>{const r=ranked(d).slice(0,3);return `<div class="row">${bul(d)}<div><strong>יום ${esc(d.n)}: ${esc(d.t)}</strong><ol>${r.length?r.map(x=>`<li>${esc(x.o.he)} (${x.t.score} נק')</li>`).join(""):`<li class="none">עוד אין הצבעות</li>`}</ol></div></div>`}).join("");
+ $("days").innerHTML=D.days.map(d=>{const top=ranked(d).slice(0,3).map(x=>x.o.id);return `<section aria-labelledby="h-${esc(d.id)}"><div class="dh">${bul(d)}<h2 id="h-${esc(d.id)}">יום ${esc(d.n)}: ${esc(d.t)}</h2></div><p class="ds">${esc(d.s)}</p><div class="grid">${opts(d).map(o=>{const t=T(o.id),n=t.must+t.yes+t.ok+t.no;
+  const free=o.free===1?"חינם":o.free===0?"בתשלום":o.free===null?"כניסה חופשית":"";
+  return `<article class="opt${top.includes(o.id)?" top":""}" style="--c:${esc(d.c)}">${top.includes(o.id)?`<span class="badge">במסלול של הקבוצה</span>`:""}<h3>${esc(o.he)}</h3>${o.en?`<div class="en" dir="ltr" lang="en">${esc(o.en)}</div>`:""}${o.d?`<p>${esc(o.d)}</p>`:""}<div class="tags">${o.tag?`<span>${esc(o.tag)}</span>`:""}${free?`<span>${free}</span>`:""}${o.idea?`<span>רעיון של חבר</span>`:""}</div>
+  <div class="bar" role="img" aria-label="${n?`${t.must} חובה, ${t.yes} בעד, ${t.ok} אפשר, ${t.no} נגד`:"עוד אין הצבעות"}">${n?Object.keys(COL).map(k=>t[k]?`<i style="width:${t[k]/n*100}%;background:${COL[k]}"></i>`:"").join(""):""}</div>
+  <div class="cnt"><b>${t.score} נק'</b><span>★ חובה ${t.must}</span><span>בא לי ${t.yes}</span><span>אפשר ${t.ok}</span><span>לא ${t.no}</span></div>
+  <a href="${maps(o.en||o.he)}" target="_blank" rel="noopener">פתיחה בגוגל מפות</a></article>`}).join("")}</div></section>`}).join("")}
+fetch("nyc-2027.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$("meta").textContent="לא הצלחתי לטעון את הנתונים. נסו לרענן את הדף."});
+}
+</script>
+</body>
+</html>
