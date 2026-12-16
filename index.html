@@ -1002,6 +1002,12 @@ dialog::backdrop{background:rgba(15,21,27,.55)}
 .toast button{background:var(--cab);color:var(--cab-ink);border:0;border-radius:var(--r-pill);padding:4px 12px;font-weight:700;cursor:pointer;min-height:32px}
 .banner{background:var(--cab);color:var(--cab-ink);padding:12px 20px}
 .banner .in{max-width:1320px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner.annc{background:var(--sign);color:var(--sign-ink);border-bottom:4px solid var(--cab)}
+.banner.annc p{margin:0;flex:1 1 240px}
+.adm-note{margin:0;padding:10px 12px;border-radius:var(--r-s);border-inline-start:4px solid var(--cab);background:var(--tile)}
+.repform{display:grid;gap:12px}
+.community{margin-top:28px}
+.community h3{margin:0 0 4px}
 footer{max-width:1320px;margin:0 auto;padding:10px 20px 40px;color:var(--ink-2);font-size:.8125rem}
 footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
 
@@ -1040,6 +1046,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
 </head>
 <body>
 <a class="skip" href="#main">דלג לתוכן</a>
+<div id="annc" class="banner annc" hidden role="region" aria-label="הודעה מהאתר"><div class="in"><p id="anncText"></p><button class="btn sm" id="anncClose">הבנתי, הסתר</button></div></div>
 <div id="shareBanner" class="banner" hidden role="region" aria-label="מסלול ששותף איתך">
   <div class="in"><strong>מישהו שיתף איתך מסלול לניו יורק.</strong>
     <button class="btn ink sm" id="importShared">פתח את המסלול</button>
@@ -1099,6 +1106,10 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
     <div class="filters" id="typeF" role="group" aria-label="סינון לפי סוג"></div>
     <p class="small muted" id="exCount" aria-live="polite" style="margin:12px 0"></p>
     <ul class="plist" id="exGrid"></ul>
+    <section class="community" aria-labelledby="commH"><h3 id="commH">המלצות של מטיילים</h3>
+      <p class="small muted" style="margin:0 0 10px">מקומות שמטיילים הציעו ושמנהל האתר אישר. הם לא נבדקו כמו שאר המאגר, אז כדאי לבדוק לפני שהולכים.</p>
+      <ul class="plist" id="commList"></ul>
+      <button class="btn" id="suggestBtn" style="margin-top:10px">הצעת מקום שחסר כאן</button></section>
   </section>
 
   <!-- ===== JOURNAL ===== -->
@@ -1115,7 +1126,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
     <div class="prep" id="prep"></div>
   </section>
 </main>
-<footer><p class="feedback"><a href="https://github.com/avichai1121-rgb/travel-planner/issues/new?title=%D7%9E%D7%A9%D7%95%D7%91" target="_blank" rel="noopener">יש לך הערה או רעיון? ספר לנו<span class="sr-only"> (נפתח בחלון חדש)</span></a></p>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
+<footer><p class="feedback"><button class="btn sm" id="fbBtn">יש לך הערה או רעיון? ספר לנו</button></p>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
@@ -1433,7 +1444,7 @@ function showLoader(city,cur,error){
    ${error?`<p class="err">${esc(error)}</p><div class="wnav"><button class="btn" id="ldBack">בחר עיר אחרת</button><button class="btn ink" id="ldRetry">נסה שוב</button></div>`:""}</div>`;
 }
 async function loadCity(city,{force=false,quiet=false}={}){
-  if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();return true}
+  if(city.verified){PLACES=NYC_PLACES;AREAS=NYC_AREAS;CITY=NYC_CITY;addNycPhotos();loadCommunity(CITY.id);return true}
   if(!quiet&&$("#planner").hidden)showLoader(city,0);
   let pack=force?null:await CityDB.get(city.id);
   if((!pack||pack.v!==CITY_V||Date.now()-pack.at>30*864e5)&&PRESETS.some(c=>c.id===city.id)){
@@ -1447,6 +1458,7 @@ async function loadCity(city,{force=false,quiet=false}={}){
   }
   PLACES=pack.places;AREAS=pack.areas;CITY={...city,verified:false};
   if(map)map.setView([city.lat,city.lng],13);
+  loadCommunity(CITY.id);
   return true;
 }
 function cityError(e){return e&&e.message==="few"?"מצאנו מעט מדי מקומות בעיר הזו במאגר הפתוח. נסו עיר גדולה יותר בסביבה.":"שרתי הנתונים הפתוחים עמוסים או לא זמינים כרגע. נסו שוב בעוד דקה."}
@@ -1503,7 +1515,8 @@ function undoable(msg,before){toast(msg,()=>{S0.days=JSON.parse(before);save();r
 const P=()=>S0.prefs;
 const sightOk=(p,rainy)=>p.type==="sight"&&p.tags.some(t=>P().interests.includes(t))&&(!rainy||p.indoor);
 const foodOk=(p,meal)=>p.type==="food"&&p.meals.includes(meal)&&(p.price==null||p.price<=+P().budget)&&(!P().kosher||p.kosher);
-function cands(kind,rainy){
+function cands(kind,rainy){return candsAll(kind,rainy).filter(p=>!hiddenP(p))}
+function candsAll(kind,rainy){
   if(kind==="sight")return PLACES.filter(p=>sightOk(p,rainy));
   if(kind==="sunset")return PLACES.filter(p=>p.type==="sight"&&p.tags.includes("views")&&(!rainy||p.indoor));
   if(kind==="evening")return PLACES.filter(p=>p.type==="evening"&&p.dur<=90); // long shows (Broadway, NBA) are added by hand from Explore
@@ -1886,7 +1899,7 @@ function renderMap(){$("#map").setAttribute("aria-label",`מפת ${CITY.name} ע
 }
 /* ================= MUST-SEE & HOTEL ================= */
 function mustChoices(){
-  const sights=PLACES.filter(p=>p.type==="sight");
+  const sights=PLACES.filter(p=>p.type==="sight"&&!hiddenP(p));
   const top=CITY.verified?sights.filter(p=>!(p.tags||[]).includes("hidden")):sights.slice().sort((a,b)=>(b.pop||0)-(a.pop||0)).slice(0,24);
   const must=mustSet();return[...sights.filter(p=>must.has(p.id)&&!top.includes(p)),...top]}
 function mustDialog(){
@@ -1954,11 +1967,13 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 function detail(id){
   const p=byId(id);const used=Object.entries(S0.days).find(([d,v])=>v.slots.some(s=>s.id===id));
   openDlg(p.name,`${p.img?`<figure class="hero-img"><img src="${esc(p.img.src)}" alt="תמונה של ${esc(p.name)}"><figcaption>צילום: <bdi>${esc(p.img.by)}</bdi>, ${esc(p.img.lic)}, <a href="${esc(p.img.page)}" target="_blank" rel="noopener">Wikimedia Commons<span class="sr-only"> (נפתח בחלון חדש)</span></a></figcaption></figure>`:""}<p style="margin:0;color:var(--ink-2)">${esc(p.en)} · ${esc(AREAS[p.area].name)}</p><p style="margin:0"${langAttr(p)}>${esc(p.desc)}</p>
+    ${OVR[p.id]?.note?`<p class="adm-note"><b>עדכון ממנהל האתר:</b> ${esc(OVR[p.id].note)}</p>`:""}${hiddenP(p)?`<p class="adm-note">המקום הזה הוסר מההמלצות, כנראה כי נסגר או שהמידע עליו לא נכון.</p>`:""}
     ${p.hours?`<p style="margin:0"><b>שעות פתיחה לפי OpenStreetMap:</b> <span dir="ltr" lang="en">${esc(p.hours)}</span><br><span class="small muted">ייתכן שלא מעודכן. כדאי לבדוק לפני שמגיעים.</span></p>`:""}
     <div class="chipset">${p.type==="food"?`<span class="chip">${CUISINES[p.cuisine]}</span>${price(p)?`<span class="chip">${price(p)} (הערכה)</span>`:""}${p.kosher?'<span class="chip match">כשר לפי OSM</span>':""}`:(p.tags||[]).map(t=>`<span class="chip">${INTERESTS[t]}</span>`).join("")}<span class="chip">כ-${p.dur} דק'</span>${p.indoor?'<span class="chip">בפנים</span>':'<span class="chip">בחוץ</span>'}</div>
     ${used?`<p style="margin:0"><b>במסלול:</b> יום ${dayIndex(used[0])+1}</p>`:""}
     <div class="row"><a class="btn ink" href="${gmapsSearch(p)}" target="_blank" rel="noopener">ביקורות ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a>${p.wiki?`<a class="btn" href="${esc(p.wiki)}" target="_blank" rel="noopener">ויקיפדיה<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}${p.web&&/^https?:\/\//.test(p.web)?`<a class="btn" href="${esc(p.web)}" target="_blank" rel="noopener">אתר המקום<span class="sr-only"> (נפתח בחלון חדש)</span></a>`:""}</div>
-    <p class="small muted" style="margin:0">${CITY.verified?"אין כאן דירוגים, כי אין לנו מקור מאומת ועדכני.":"המידע מ-OpenStreetMap ומוויקיפדיה (CC BY-SA). אין כאן דירוגים, כי במאגר הפתוח אין כאלה."} בדקו לפני שאתם מגיעים.</p>`);
+    <p class="small muted" style="margin:0">${CITY.verified?"אין כאן דירוגים, כי אין לנו מקור מאומת ועדכני.":"המידע מ-OpenStreetMap ומוויקיפדיה (CC BY-SA). אין כאן דירוגים, כי במאגר הפתוח אין כאלה."} בדקו לפני שאתם מגיעים.</p>
+    <div class="row"><button class="btn sm" data-report="${esc(p.id)}">דיווח על טעות במקום הזה</button></div>`);
 }
 function stopActs(j){
   const d=S0.cur,sl=S0.days[d].slots,tl=timeline(sl,d),s=tl[j],p=s.p,meal=MEALS.includes(s.kind);
@@ -1980,7 +1995,7 @@ function decide(j){
   const d=S0.cur,sl=S0.days[d].slots,s=sl[j];const kind=MEALS.includes(s.kind)?s.kind:"dinner";
   const tl=timeline(sl);const from=j>0?tl[j-1].p:byId(s.id);
   const used=usedSet(null);used.delete(s.id);
-  const opts=PLACES.filter(p=>p.type==="food"&&p.meals.includes(kind)&&!used.has(p.id)).map(p=>({p,sc:scoreFood(p,from)})).sort((a,b)=>b.sc.total-a.sc.total).slice(0,3);
+  const opts=PLACES.filter(p=>p.type==="food"&&!hiddenP(p)&&p.meals.includes(kind)&&!used.has(p.id)).map(p=>({p,sc:scoreFood(p,from)})).sort((a,b)=>b.sc.total-a.sc.total).slice(0,3);
   if(!opts.length){toast("אין עוד מסעדות במאגר שמתאימות לארוחה הזו");return}
   openDlg(`איפה אוכלים? ${KIND[kind]}, יום ${dayIndex(d)+1}`,`<p style="margin:0" class="muted">שלוש האפשרויות הכי מתאימות לך, ליד ${esc(from.name)}. ככה מחושבת ההתאמה: סוג האוכל שאתה אוהב (עד 45), המרחק מהעצירה הקודמת (עד 35) והתקציב (20).</p>
     ${opts.map((o,k)=>`<div class="option ${k===0?"best":""}"><div class="row" style="justify-content:space-between"><h3>${esc(o.p.name)}${o.p.id===s.id?' <span class="chip">כרגע במסלול</span>':""}</h3><span class="chip">${CUISINES[o.p.cuisine]}${price(o.p)?" · "+price(o.p):""}</span></div>
@@ -2101,7 +2116,7 @@ function renderExploreControls(){
 }
 function renderExplore(){
   const q=$("#q").value.trim().toLowerCase(),a=$("#areaF").value;
-  const list=PLACES.filter(p=>(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
+  const list=PLACES.filter(p=>!hiddenP(p)&&(exType==="all"||(exType==="hidden"?p.tags?.includes("hidden"):p.type===exType))&&(!a||p.area===a)&&(!q||(p.name+p.en+p.desc+(CUISINES[p.cuisine]||"")+(p.tags||[]).map(t=>INTERESTS[t]).join(" ")+AREAS[p.area].name).toLowerCase().includes(q)));
   $("#exCount").textContent=`${list.length} מקומות`;
   const days=dayList(),inPlan=usedSet(null);
   const where=id=>{for(const[d,v]of Object.entries(S0.days))if(v.slots.some(x=>x.id===id))return dayIndex(d)+1;return 0};
@@ -2118,6 +2133,58 @@ $("#exGrid").addEventListener("click",e=>{const dt=e.target.closest("[data-detai
 $("#dlgBody").addEventListener("click",e=>{const b=e.target.closest("[data-addto]");if(!b)return;const d=b.dataset.addto,id=b.dataset.id,p=byId(id),before=snapshot();
   S0.days[d].slots.push({kind:p.type==="evening"?"evening":"custom",id});save();dlg.close();renderExplore();renderPlan();undoable(`${p.name} נוסף ליום ${dayIndex(d)+1}`,before);
   setTimeout(()=>{const r=[...$$("#exGrid .prow")].find(li=>li.querySelector(`[data-detail="${id}"]`));r?.querySelector(".plink")?.focus()},0)});
+
+/* ================= COMMUNITY: reports, suggestions and admin fixes (Supabase) =================
+   Visitors send reports anonymously. The admin page (admin/) approves them, hides closed places and posts notices.
+   Everything here is optional: if the server is slow, paused or offline, the app works exactly as before. */
+const SB_URL="https://lygkptajxwdumurindot.supabase.co",SB_KEY="sb_publishable_En92AQhwrVqGeGVBJQ5WaA_LLk5pd7y";
+let OVR={},COMMUNITY=[],commCity=null;
+const hiddenP=p=>!!(p&&OVR[p.id]&&OVR[p.id].hidden);
+async function sb(path,opt={},ms=5000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,signal:c.signal,headers:{apikey:SB_KEY,"Content-Type":"application/json",...(opt.headers||{})}});
+    if(!r.ok)throw new Error("server "+r.status);const txt=await r.text();return txt?JSON.parse(txt):null}finally{clearTimeout(t)}}
+async function loadCommunity(city){
+  commCity=city;OVR={};COMMUNITY=[];
+  try{const q=encodeURIComponent(city);const[o,c]=await Promise.all([
+      sb(`place_overrides?city=eq.${q}&select=place_id,hidden,note`),
+      sb(`reports?kind=eq.suggest&status=eq.approved&city=eq.${q}&select=id,place_name,message&order=created_at.desc&limit=50`)]);
+    if(commCity!==city)return;
+    const m={};for(const x of o||[])m[String(x.place_id)]={hidden:!!x.hidden,note:String(x.note||"").slice(0,300)};OVR=m;
+    COMMUNITY=(c||[]).map(x=>({name:String(x.place_name||"").slice(0,120),msg:String(x.message||"").slice(0,500)})).filter(x=>x.name);
+  }catch(e){if(commCity===city)COMMUNITY=null}
+  renderCommunity();if($("#p-explore").classList.contains("active"))renderExplore();
+}
+function renderCommunity(){
+  const l=$("#commList");if(!l)return;
+  l.innerHTML=COMMUNITY===null?`<li class="empty-state">ההמלצות של המטיילים לא נטענו כרגע. אפשר עדיין להציע מקום.</li>`:COMMUNITY.length?COMMUNITY.map(x=>`<li class="prow"><span class="pthumb nodot" style="--c:var(--cab)" aria-hidden="true"></span><div class="pmain"><h3><bdi>${esc(x.name)}</bdi></h3><p class="pdesc">${esc(x.msg)}</p><p class="pmeta"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+" "+(CITY.en||CITY.name))}" target="_blank" rel="noopener">חיפוש ב-Google Maps<span class="sr-only"> (נפתח בחלון חדש)</span></a></p></div></li>`).join(""):`<li class="empty-state">עוד אין המלצות מאושרות לעיר הזו. אפשר להציע את הראשונה.</li>`;
+}
+function reportForm(kind,p){
+  const T={error:`דיווח על טעות: ${p?p.name:""}`,suggest:`הצעת מקום ב${CITY.name}`,idea:"הערה או רעיון לאתר"}[kind];
+  const L={error:"מה לא נכון? לדוגמה: המקום נסגר, שעות הפתיחה השתנו, התיאור לא מדויק",suggest:"למה כדאי להגיע? מה יש שם ובאיזה אזור",idea:"מה היית משנה או מוסיף באתר?"}[kind];
+  openDlg(T,`<form class="repform" id="repF">
+    ${kind==="suggest"?`<div class="field"><label for="repName">שם המקום</label><input class="input" id="repName" maxlength="120" required autocomplete="off"></div>`:""}
+    <div class="field"><label for="repMsg">${L}</label><textarea class="input" id="repMsg" rows="4" minlength="2" maxlength="500" required></textarea></div>
+    <p class="small muted" style="margin:0">נשלח למנהל האתר בלי שם ובלי פרטים מזהים.${kind==="suggest"?" אם ההצעה תאושר, היא תופיע כאן לכל המטיילים.":""}</p>
+    <div class="row"><button class="btn ink" type="submit">שליחה</button></div></form>`);
+  const f=$("#repF");(f.querySelector("input")||f.querySelector("textarea")).focus();
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button[type=submit]");if(b.disabled)return;
+    const msg=$("#repMsg").value.trim(),name=kind==="suggest"?$("#repName").value.trim():p?p.name:"";
+    if(msg.length<2||(kind==="suggest"&&!name))return;
+    b.disabled=true;b.textContent="שולח...";
+    try{await sb("reports",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({kind,city:kind==="idea"?"site":CITY.id,place_id:p?String(p.id).slice(0,120):null,place_name:kind==="idea"?"הערה על האתר":name.slice(0,120),message:msg.slice(0,500)})});
+      dlg.close();toast(kind==="suggest"?"תודה! ההצעה נשלחה לאישור":"תודה! ההודעה נשלחה")}
+    catch(err){b.disabled=false;b.textContent="שליחה";toast("לא הצלחנו לשלוח כרגע. הטקסט נשאר כאן, נסו שוב בעוד רגע.")}};
+}
+$("#dlgBody").addEventListener("click",e=>{const b=e.target.closest("[data-report]");if(b)reportForm("error",byId(b.dataset.report))});
+$("#suggestBtn").onclick=()=>reportForm("suggest");
+$("#fbBtn").onclick=()=>reportForm("idea");
+async function loadAnnouncement(){
+  try{const a=await sb("announcements?active=is.true&select=id,text&order=created_at.desc&limit=1");const x=a&&a[0];if(!x)return;
+    let seen=null;try{seen=localStorage.getItem("tp.annc")}catch(e){}if(String(x.id)===seen)return;
+    $("#anncText").textContent=String(x.text).slice(0,300);$("#annc").hidden=false;
+    $("#anncClose").onclick=()=>{$("#annc").hidden=true;try{localStorage.setItem("tp.annc",String(x.id))}catch(e){}$("#main").focus()}}catch(e){}
+}
+loadAnnouncement();
 
 /* ================= JOURNAL (photos in IndexedDB) ================= */
 const DB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
