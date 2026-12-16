@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניהול · Travel Planner</title>
+<style>
+:root{--tile:#F4F6F7;--surface:#FFFFFF;--ink:#18212B;--ink-2:#47525E;--rule:#D5DBE0;--sign:#18212B;--sign-ink:#FFFFFF;--cab:#FFC20E;--cab-ink:#18212B;--focus:#1F6FB2;--ok:#1E7A46;--warn:#9A3412;--danger:#A3123A;--l2:#1F6FB2;--r-s:6px;--r-m:12px;--font:"Helvetica Neue",Helvetica,Arial,"Arial Hebrew","Noto Sans Hebrew",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--tile:#0F151B;--surface:#18212B;--ink:#EEF2F5;--ink-2:#AAB6C2;--rule:#2C3A47;--sign:#05090D;--focus:#7DB7F0;--ok:#5CC98A;--warn:#F3A56B;--danger:#FF7A9A;--l2:#7DB7F0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tile);color:var(--ink);font:16px/1.6 var(--font)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+header{background:var(--sign);color:var(--sign-ink);border-bottom:6px solid var(--cab)}
+.in{max-width:1100px;margin:0 auto;padding:16px 20px}
+header .in{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{margin:0;font-size:1.5rem;flex:1 1 auto}
+header a,header .who{color:#E3E8EC}
+main .in{display:grid;gap:28px;padding-block:24px 48px}
+h2{margin:0 0 6px;font-size:1.3rem}
+.muted{color:var(--ink-2)}
+.small{font-size:.9rem}
+.btn{min-height:44px;padding:8px 16px;border-radius:var(--r-s);border:1px solid var(--ink-2);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
+.btn.ink{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.cab{background:var(--cab);color:var(--cab-ink);border-color:var(--cab)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:.92rem}
+.btn:disabled{opacity:.55;cursor:default}
+header .btn{background:none;color:#fff;border-color:#8A97A3}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:18px}
+.field{display:grid;gap:4px}
+.field label{font-weight:700}
+.input{min-height:44px;padding:8px 12px;border:1px solid var(--ink-2);border-radius:var(--r-s);background:var(--surface);width:100%}
+textarea.input{min-height:96px;resize:vertical}
+.login{max-width:420px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-m);padding:14px 16px}
+.stat b{display:block;font-size:2rem;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--ink-2);background:var(--surface);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{background:var(--surface);border:1px solid var(--rule);border-inline-start:6px solid var(--rule);border-radius:var(--r-m);padding:14px 16px;display:grid;gap:8px}
+.item.error{border-inline-start-color:var(--danger)}
+.item.suggest{border-inline-start-color:var(--cab)}
+.item.idea{border-inline-start-color:var(--l2)}
+.item h3{margin:0;font-size:1.05rem}
+.item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.82rem;font-weight:700;border-radius:4px;padding:1px 8px;background:var(--tile);border:1px solid var(--rule);margin-inline-end:6px}
+.empty{padding:16px;border:1px dashed var(--rule);border-radius:var(--r-m);color:var(--ink-2)}
+.err{color:var(--danger);font-weight:700;margin:0}
+.status{position:fixed;bottom:16px;inset-inline:16px;margin-inline:auto;max-width:520px;background:var(--sign);color:#fff;padding:12px 16px;border-radius:var(--r-m);box-shadow:0 6px 24px #0005;z-index:9}
+dialog{border:0;border-radius:var(--r-m);padding:20px;width:min(92vw,480px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>ניהול Travel Planner</h1>
+  <a href="../">לאתר</a>
+  <span class="who" id="who"></span>
+  <button class="btn sm" id="logout" hidden>התנתקות</button>
+</div></header>
+<main id="main" tabindex="-1"><div class="in">
+
+<section id="loginSec" class="card login" aria-labelledby="loginH" hidden>
+  <h2 id="loginH">כניסת מנהל</h2>
+  <form id="loginF" class="login">
+    <div class="field"><label for="em">אימייל</label><input class="input" id="em" type="email" autocomplete="username" required dir="ltr"></div>
+    <div class="field"><label for="pw">סיסמה</label><input class="input" id="pw" type="password" autocomplete="current-password" minlength="8" required dir="ltr"></div>
+    <div class="row"><button class="btn ink" type="submit" id="loginBtn">כניסה</button><button class="btn" type="button" id="signupBtn">פעם ראשונה? יצירת חשבון</button></div>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+  <p class="small muted" style="margin:0">רק חשבון שאושר כמנהל יכול לראות ולשנות כאן משהו. השרת בודק את זה בכל פעולה, לא רק המסך.</p>
+</section>
+
+<section id="pendingSec" class="card" hidden aria-labelledby="pendH">
+  <h2 id="pendH">החשבון נוצר, אבל עוד לא מנהל</h2>
+  <p style="margin:0">כדי להפעיל אותו, כתבו ל-Claude בפרויקט: "החשבון שלי נוצר, תהפוך אותי למנהל". אחרי זה רעננו את הדף.</p>
+</section>
+
+<div id="app" hidden style="display:grid;gap:28px">
+  <section aria-labelledby="sumH"><h2 id="sumH">מה מחכה לך</h2><div class="stats" id="stats"></div></section>
+
+  <section aria-labelledby="inH">
+    <h2 id="inH" tabindex="-1">תיבת דיווחים והצעות</h2>
+    <p class="small muted" style="margin:0 0 10px">מה שמשתמשים שולחים מהאתר: טעויות במקומות, הצעות למקומות חדשים והערות על האתר. הצעה שמאשרים מופיעה לכולם ב"גלה מקומות".</p>
+    <div class="chips" role="group" aria-label="סינון לפי מצב" id="stF"></div>
+    <div class="chips" role="group" aria-label="סינון לפי סוג" id="kindF" style="margin-top:8px"></div>
+    <p class="small muted" id="inCount" aria-live="polite" style="margin:10px 0"></p>
+    <ul class="list" id="inbox"></ul>
+  </section>
+
+  <section aria-labelledby="ovH">
+    <h2 id="ovH">מקומות שתיקנת</h2>
+    <p class="small muted" style="margin:0 0 10px">מקום מוסתר לא ייכנס למסלולים חדשים ולא יופיע ב"גלה מקומות". הערה מופיעה בחלון הפרטים של המקום.</p>
+    <ul class="list" id="ovList"></ul>
+  </section>
+
+  <section aria-labelledby="anH" class="card">
+    <h2 id="anH">הודעה לכל המשתמשים</h2>
+    <p class="small muted" style="margin:0 0 10px">פס בראש האתר. כל משתמש יכול להסתיר אותו, והודעה חדשה מופיעה שוב לכולם.</p>
+    <div id="anCur"></div>
+    <form id="anF" style="display:grid;gap:10px;margin-top:10px">
+      <div class="field"><label for="anT">הודעה חדשה</label><textarea class="input" id="anT" maxlength="300" required placeholder="לדוגמה: עדכנו את שעות הפתיחה של המוזיאונים לאפריל"></textarea></div>
+      <div class="row"><button class="btn ink" type="submit">פרסום ההודעה</button></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="frH" class="card">
+    <h2 id="frH">לוח החברים</h2>
+    <p style="margin:0">לאישור רעיונות של חברים לטיול לניו יורק יש מסך ניהול נפרד בתוך הלוח עצמו: <a href="https://claude.ai/artifact/4v5LrqGzyRbsDeFnADxPSV" target="_blank" rel="noopener">פתיחת לוח החברים<span class="sr-only"> (נפתח בחלון חדש)</span></a>, לשונית "ניהול".</p>
+  </section>
+</div>
+
+</div></main>
+
+<dialog id="noteD" aria-labelledby="noteH"><form id="noteF">
+  <h2 id="noteH">הערה למקום</h2>
+  <p class="small muted" id="noteFor" style="margin:0"></p>
+  <div class="field"><label for="noteT">מה המשתמשים יראו בחלון הפרטים</label><textarea class="input" id="noteT" maxlength="300"></textarea></div>
+  <p class="small muted" style="margin:0">השאירו ריק כדי למחוק את ההערה.</p>
+  <div class="row"><button class="btn ink" type="submit">שמירה</button><button class="btn" type="button" id="noteC">ביטול</button></div>
+</form></dialog>
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+const SB_URL="https://lygkptajxwdumurindot.supabase.co",SB_KEY="sb_publishable_En92AQhwrVqGeGVBJQ5WaA_LLk5pd7y",SKEY="tp.admin";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=t=>{const e=$("status");e.textContent=t;e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,3500)};
+const KIND={error:"טעות במקום",suggest:"הצעת מקום",idea:"הערה על האתר"};
+const ST={new:"חדשים",approved:"אושרו ופורסמו",done:"טופלו",rejected:"נדחו",all:"הכל"};
+const CITY={nyc:"ניו יורק",site:"האתר"};
+const cityName=c=>CITY[c]||c;
+let sess=null,reports=[],ovr=[],anns=[],fSt="new",fKind="all",noteFor=null;
+try{sess=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+
+async function auth(path,body){
+  const r=await fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||("שגיאה "+r.status)),{code:j.error_code||j.code,status:r.status});return j}
+function keep(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user&&j.user.email||sess&&sess.email||""};localStorage.setItem(SKEY,JSON.stringify(sess))}
+async function token(){
+  if(!sess)return null;
+  if(Date.now()>sess.exp-60000){try{keep(await auth("token?grant_type=refresh_token",{refresh_token:sess.rt}))}catch(e){logout(true);return null}}
+  return sess.at}
+async function api(path,opt={}){
+  const t=await token();if(!t)throw new Error("צריך להתחבר מחדש");
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||("שגיאה "+r.status))}
+  const txt=await r.text();return txt?JSON.parse(txt):null}
+function logout(expired){
+  if(sess&&!expired)fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+sess.at}}).catch(()=>{});
+  sess=null;localStorage.removeItem(SKEY);show("login");if(expired)$("loginErr").textContent="החיבור פג. התחברו שוב."}
+function show(w){
+  $("loginSec").hidden=w!=="login";$("pendingSec").hidden=w!=="pending";$("app").hidden=w!=="app";
+  $("logout").hidden=w==="login";$("who").textContent=w==="login"?"":(sess&&sess.email||"");
+  if(w==="login")$("em").focus()}
+
+const ERR={invalid_credentials:"האימייל או הסיסמה לא נכונים.",email_not_confirmed:"החשבון עוד לא אושר. כתבו ל-Claude כדי שיאשר אותו.",user_already_exists:"כבר יש חשבון עם האימייל הזה. נסו להיכנס.",weak_password:"הסיסמה חלשה מדי. בחרו לפחות 8 תווים.",over_email_send_rate_limit:"נשלחו יותר מדי בקשות. נסו שוב בעוד כמה דקות."};
+$("loginF").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;$("loginErr").textContent="";
+  try{keep(await auth("token?grant_type=password",{email:$("em").value.trim(),password:$("pw").value}));$("pw").value="";await start()}
+  catch(err){$("loginErr").textContent=ERR[err.code]||("הכניסה נכשלה: "+err.message)}finally{b.disabled=false}};
+$("signupBtn").onclick=async()=>{const f=$("loginF");if(!f.reportValidity())return;$("loginErr").textContent="";
+  try{const j=await auth("signup",{email:$("em").value.trim(),password:$("pw").value});
+    if(j.access_token){keep(j);await start()}else{$("pw").value="";show("pending");$("who").textContent=$("em").value.trim()}}
+  catch(err){$("loginErr").textContent=ERR[err.code]||("יצירת החשבון נכשלה: "+err.message)}};
+$("logout").onclick=()=>logout(false);
+
+async function start(){
+  if(!sess){show("login");return}
+  let ok=false;try{ok=await api("rpc/is_admin",{method:"POST",body:"{}"})}catch(e){if(!sess)return;show("login");$("loginErr").textContent="לא הצלחנו להתחבר לשרת: "+e.message;return}
+  if(ok!==true){show("pending");return}
+  show("app");await refresh();$("main").focus()}
+async function refresh(){
+  try{[reports,ovr,anns]=await Promise.all([
+      api("reports?select=*&order=created_at.desc&limit=500"),
+      api("place_overrides?select=*&order=updated_at.desc"),
+      api("announcements?select=*&order=created_at.desc&limit=20")]);render()}
+  catch(e){say("הטעינה נכשלה: "+e.message)}}
+
+function render(){
+  const n=k=>reports.filter(r=>r.status==="new"&&(!k||r.kind===k)).length;
+  const active=anns.filter(a=>a.active);
+  $("stats").innerHTML=[[n("error"),"טעויות חדשות"],[n("suggest"),"הצעות שמחכות לאישור"],[n("idea"),"הערות חדשות"],[ovr.filter(o=>o.hidden).length,"מקומות מוסתרים"],[active.length?"פעילה":"אין","הודעה באתר"]]
+    .map(([v,l])=>`<div class="stat"><b>${esc(v)}</b>${esc(l)}</div>`).join("");
+  $("stF").innerHTML=Object.entries(ST).map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${k===fSt}">${v}${k==="new"&&n()?` (${n()})`:""}</button>`).join("");
+  $("kindF").innerHTML=[["all","כל הסוגים"],...Object.entries(KIND)].map(([k,v])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===fKind}">${v}</button>`).join("");
+  const list=reports.filter(r=>(fSt==="all"||r.status===fSt)&&(fKind==="all"||r.kind===fKind));
+  $("inCount").textContent=`${list.length} פריטים`;
+  $("inbox").innerHTML=list.map(item).join("")||`<li class="empty">אין כאן כלום כרגע.</li>`;
+  $("ovList").innerHTML=ovr.map(o=>`<li class="item"><h3>${esc(o.place_name||o.place_id)} <span class="tag">${esc(cityName(o.city))}</span>${o.hidden?'<span class="tag">מוסתר</span>':""}</h3>
+    ${o.note?`<p><b>הערה:</b> ${esc(o.note)}</p>`:""}
+    <div class="row">${o.hidden?`<button class="btn sm" data-unhide="${esc(o.city)}|${esc(o.place_id)}">החזרה לאתר</button>`:`<button class="btn sm danger" data-hide="${esc(o.city)}|${esc(o.place_id)}">הסתרה</button>`}
+    <button class="btn sm" data-note="${esc(o.city)}|${esc(o.place_id)}">${o.note?"עריכת ההערה":"הוספת הערה"}</button>
+    <button class="btn sm" data-ovdel="${esc(o.city)}|${esc(o.place_id)}">ביטול כל התיקונים</button></div></li>`).join("")||`<li class="empty">עוד לא תיקנת מקומות. אפשר לעשות את זה מתוך דיווח על טעות.</li>`;
+  $("anCur").innerHTML=active.length?active.map(a=>`<div class="item"><p>${esc(a.text)}</p><div class="row"><span class="small muted">פורסמה ${esc(when(a.created_at))}</span><button class="btn sm" data-anoff="${a.id}">הסרה מהאתר</button></div></div>`).join(""):`<p class="muted" style="margin:0">אין כרגע הודעה באתר.</p>`}
+const when=t=>t?new Date(t).toLocaleString("he-IL",{day:"numeric",month:"numeric",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+function item(r){
+  const key=`${esc(r.city)}|${esc(r.place_id||"")}`,o=ovr.find(x=>x.city===r.city&&x.place_id===r.place_id),b=(a,l,cls="")=>`<button class="btn sm ${cls}" data-act="${a}" data-id="${r.id}">${l}</button>`;
+  let acts="";
+  if(r.status==="new"){
+    if(r.kind==="suggest")acts=b("approved","אישור ופרסום","ink")+b("rejected","דחייה");
+    else if(r.kind==="error")acts=(r.place_id?(o&&o.hidden?"":`<button class="btn sm danger" data-hide="${key}" data-rid="${r.id}">הסתרת המקום</button>`)+`<button class="btn sm" data-note="${key}" data-rid="${r.id}">הוספת הערה למקום</button>`:"")+b("done","טופל","ink")+b("rejected","דחייה");
+    else acts=b("done","טופל","ink")+b("rejected","דחייה");
+  }else acts=(r.status==="approved"?b("rejected","הורדה מהפרסום"):"")+b("new","החזרה לחדשים");
+  return `<li class="item ${esc(r.kind)}"><h3><span class="tag">${esc(KIND[r.kind]||r.kind)}</span>${esc(r.place_name||"")} <span class="tag">${esc(cityName(r.city))}</span>${r.status!=="new"?`<span class="tag">${esc(ST[r.status]||r.status)}</span>`:""}</h3>
+    <p>${esc(r.message)}</p><div class="small muted">${esc(when(r.created_at))}${o&&o.hidden?" · המקום כבר מוסתר":""}</div><div class="row">${acts}</div></li>`}
+
+async function setStatus(id,status){
+  try{await api(`reports?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status})});
+    const r=reports.find(x=>String(x.id)===String(id));if(r)r.status=status;render();$("inH").focus();
+    say({approved:"אושר. ההצעה מופיעה עכשיו לכולם.",rejected:"נדחה.",done:"סומן כטופל.",new:"חזר לחדשים."}[status])}
+  catch(e){say("לא נשמר: "+e.message)}}
+async function saveOvr(city,pid,patch,rid){
+  const cur=ovr.find(o=>o.city===city&&o.place_id===pid),r=reports.find(x=>String(x.id)===String(rid));
+  const row={city,place_id:pid,place_name:(cur&&cur.place_name)||(r&&r.place_name)||null,hidden:cur?cur.hidden:false,note:cur?cur.note:null,...patch,updated_at:new Date().toISOString()};
+  try{await api("place_overrides?on_conflict=city,place_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
+    if(rid)await api(`reports?id=eq.${encodeURIComponent(rid)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"done"})});
+    await refresh();say(patch.hidden===true?"המקום הוסתר באתר.":patch.hidden===false?"המקום חזר לאתר.":"ההערה נשמרה.")}
+  catch(e){say("לא נשמר: "+e.message)}}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.st){fSt=d.st;render();return}
+  if(d.kind){fKind=d.kind;render();return}
+  if(d.act){t.disabled=true;await setStatus(d.id,d.act);return}
+  const split=v=>{const i=v.indexOf("|");return[v.slice(0,i),v.slice(i+1)]};
+  if(d.hide){t.disabled=true;const[c,p]=split(d.hide);await saveOvr(c,p,{hidden:true},d.rid);return}
+  if(d.unhide){t.disabled=true;const[c,p]=split(d.unhide);await saveOvr(c,p,{hidden:false});return}
+  if(d.note){const[c,p]=split(d.note),o=ovr.find(x=>x.city===c&&x.place_id===p),r=reports.find(x=>String(x.id)===String(d.rid));
+    noteFor={c,p,rid:d.rid};$("noteFor").textContent=(o&&o.place_name)||(r&&r.place_name)||p;$("noteT").value=(o&&o.note)||"";$("noteD").showModal();return}
+  if(d.ovdel){t.disabled=true;const[c,p]=split(d.ovdel);
+    try{await api(`place_overrides?city=eq.${encodeURIComponent(c)}&place_id=eq.${encodeURIComponent(p)}`,{method:"DELETE"});await refresh();say("התיקונים בוטלו. המקום מוצג כמו במקור.")}catch(err){say("לא נשמר: "+err.message);t.disabled=false}return}
+  if(d.anoff){t.disabled=true;try{await api(`announcements?id=eq.${encodeURIComponent(d.anoff)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:false})});await refresh();say("ההודעה הוסרה מהאתר.")}catch(err){say("לא נשמר: "+err.message);t.disabled=false}}
+});
+$("noteF").onsubmit=async e=>{e.preventDefault();$("noteD").close();const v=$("noteT").value.trim();if(noteFor)await saveOvr(noteFor.c,noteFor.p,{note:v||null},noteFor.rid)};
+$("noteC").onclick=()=>$("noteD").close();
+$("anF").onsubmit=async e=>{e.preventDefault();const v=$("anT").value.trim();if(!v)return;
+  try{for(const a of anns.filter(a=>a.active))await api(`announcements?id=eq.${a.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:false})});
+    await api("announcements",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({text:v})});$("anT").value="";await refresh();say("ההודעה פורסמה באתר.")}
+  catch(err){say("לא פורסם: "+err.message)}};
+start();
+}
+</script>
+</body>
+</html>
