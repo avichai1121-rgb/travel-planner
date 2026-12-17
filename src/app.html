@@ -408,6 +408,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
   <div class="sign-in">
     <div class="brand"><span class="brand-dot" aria-hidden="true">✈</span><span>Travel Planner</span></div>
     <a class="icon-btn friends-btn" href="friends/" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none"><svg class="fr-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg><span class="fr-lbl">ניו יורק עם החברים</span></a>
+    <a class="icon-btn friends-btn" id="adminBtn" href="admin/" hidden style="display:inline-flex;align-items:center;gap:6px;text-decoration:none"><svg class="fr-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="fr-lbl">ניהול</span></a>
     <button class="icon-btn" id="themeBtn" aria-pressed="false">מצב כהה</button>
   </div>
   <div class="sign-rule" aria-hidden="true"></div>
@@ -476,7 +477,7 @@ footer .feedback{margin:0 0 8px;font-weight:700;font-size:.875rem}
     <div class="prep" id="prep"></div>
   </section>
 </main>
-<footer><p class="feedback"><button class="btn sm" id="fbBtn">יש לך הערה או רעיון? ספר לנו</button></p><details class="credits"><summary>מקורות וקרדיטים</summary>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</details></footer>
+<footer><p class="feedback"><button class="btn sm" id="fbBtn">יש לך הערה או רעיון? ספר לנו</button> <a href="admin/" class="small" style="margin-inline-start:12px">כניסת מנהל</a></p><details class="credits"><summary>מקורות וקרדיטים</summary>המפה ונתוני המקומות: © OpenStreetMap contributors (ODbL) · Wikidata · תיאורים מוויקיפדיה (CC BY-SA) · Leaflet · מזג אוויר: Open-Meteo.com (CC BY 4.0). בניו יורק המקומות נבחרו ידנית. אין באתר דירוגים, כדי לא להציג נתונים לא מאומתים. שעות, משכי ביקור ורמות מחיר הם הערכה בלבד.</details></footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle" style="font-size:1.2rem"></h2><button class="btn sm" id="dlgClose">סגור</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>בטל</button></div>
@@ -1534,6 +1535,7 @@ async function loadAnnouncement(){
     $("#anncClose").onclick=()=>{$("#annc").hidden=true;try{localStorage.setItem("tp.annc",String(x.id))}catch(e){}$("#main").focus()}}catch(e){}
 }
 loadAnnouncement();
+try{if(localStorage.getItem("tp.admin"))$("#adminBtn").hidden=false}catch(e){}
 
 /* ================= JOURNAL (photos in IndexedDB) ================= */
 const DB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("tp-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},

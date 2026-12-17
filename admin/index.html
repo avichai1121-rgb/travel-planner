@@ -57,6 +57,15 @@ textarea.input{min-height:96px;resize:vertical}
 dialog{border:0;border-radius:var(--r-m);padding:20px;width:min(92vw,480px);background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:#0009}
 dialog form{display:grid;gap:12px}
+.anav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule)}
+.anav .in{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+.anav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.anav a:hover{border-color:var(--ink-2)}
+section[id]{scroll-margin-top:72px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;list-style:none;margin:0;padding:0}
+.links a{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r-m);background:var(--surface);color:var(--ink);text-decoration:none;min-height:44px}
+.links a b{font-size:1rem}.links a span{color:var(--ink-2);font-size:.9rem}
+.links a:hover{border-color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -66,6 +75,9 @@ dialog form{display:grid;gap:12px}
   <span class="who" id="who"></span>
   <button class="btn sm" id="logout" hidden>התנתקות</button>
 </div></header>
+<nav class="anav" id="anav" hidden aria-label="אזורי הניהול"><div class="in">
+  <a href="#sumH">סיכום</a><a href="#inbox-sec">דיווחים והצעות</a><a href="#ov-sec">מקומות שתיקנת</a><a href="#an-sec">הודעה באתר</a><a href="#fr-sec">לוח החברים</a><a href="#set-sec">הגדרות ושירותים</a>
+</div></nav>
 <main id="main" tabindex="-1"><div class="in">
 
 <section id="loginSec" class="card login" aria-labelledby="loginH" hidden>
@@ -87,7 +99,7 @@ dialog form{display:grid;gap:12px}
 <div id="app" hidden style="display:grid;gap:28px">
   <section aria-labelledby="sumH"><h2 id="sumH">מה מחכה לך</h2><div class="stats" id="stats"></div></section>
 
-  <section aria-labelledby="inH">
+  <section aria-labelledby="inH" id="inbox-sec">
     <h2 id="inH" tabindex="-1">תיבת דיווחים והצעות</h2>
     <p class="small muted" style="margin:0 0 10px">מה שמשתמשים שולחים מהאתר: טעויות במקומות, הצעות למקומות חדשים והערות על האתר. הצעה שמאשרים מופיעה לכולם ב"גלה מקומות".</p>
     <div class="chips" role="group" aria-label="סינון לפי מצב" id="stF"></div>
@@ -96,13 +108,13 @@ dialog form{display:grid;gap:12px}
     <ul class="list" id="inbox"></ul>
   </section>
 
-  <section aria-labelledby="ovH">
+  <section aria-labelledby="ovH" id="ov-sec">
     <h2 id="ovH">מקומות שתיקנת</h2>
     <p class="small muted" style="margin:0 0 10px">מקום מוסתר לא ייכנס למסלולים חדשים ולא יופיע ב"גלה מקומות". הערה מופיעה בחלון הפרטים של המקום.</p>
     <ul class="list" id="ovList"></ul>
   </section>
 
-  <section aria-labelledby="anH" class="card">
+  <section aria-labelledby="anH" class="card" id="an-sec">
     <h2 id="anH">הודעה לכל המשתמשים</h2>
     <p class="small muted" style="margin:0 0 10px">פס בראש האתר. כל משתמש יכול להסתיר אותו, והודעה חדשה מופיעה שוב לכולם.</p>
     <div id="anCur"></div>
@@ -112,9 +124,25 @@ dialog form{display:grid;gap:12px}
     </form>
   </section>
 
-  <section aria-labelledby="frH" class="card">
+  <section aria-labelledby="frH" class="card" id="fr-sec">
     <h2 id="frH">לוח החברים</h2>
     <p style="margin:0">לאישור רעיונות של חברים לטיול לניו יורק יש מסך ניהול נפרד בתוך הלוח עצמו: <a href="https://claude.ai/artifact/4v5LrqGzyRbsDeFnADxPSV" target="_blank" rel="noopener">פתיחת לוח החברים<span class="sr-only"> (נפתח בחלון חדש)</span></a>, לשונית "ניהול".</p>
+  </section>
+
+  <section aria-labelledby="setH" id="set-sec">
+    <h2 id="setH">הגדרות ושירותים</h2>
+    <p class="small muted" style="margin:0 0 10px">כל המקומות שבהם האתר מוגדר. רובם דורשים להתחבר עם החשבון שלך באותו שירות.</p>
+    <ul class="links">
+      <li><a href="../" ><b>האתר</b><span>Travel Planner כמו שמשתמש רואה אותו</span></a></li>
+      <li><a href="../friends/"><b>דף "ניו יורק עם החברים"</b><span>תוצאות ההצבעה באתר, בלי שמות</span></a></li>
+      <li><a href="https://claude.ai/artifact/4v5LrqGzyRbsDeFnADxPSV" target="_blank" rel="noopener"><b>לוח ההצבעה של החברים</b><span>שיתוף, הרשאות וניהול רעיונות<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+      <li><a href="https://supabase.com/dashboard/project/lygkptajxwdumurindot" target="_blank" rel="noopener"><b>השרת (Supabase)</b><span>טבלאות, משתמשים, והפעלה מחדש אם הפרויקט הושהה<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+      <li><a href="https://github.com/avichai1121-rgb/travel-planner" target="_blank" rel="noopener"><b>הקוד ב-GitHub</b><span>כל הקבצים וההיסטוריה<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+      <li><a href="https://github.com/avichai1121-rgb/travel-planner/settings/pages" target="_blank" rel="noopener"><b>הגדרות פרסום האתר</b><span>GitHub Pages: הכתובת והענף שממנו האתר עולה<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+      <li><a href="https://github.com/avichai1121-rgb/travel-planner/actions" target="_blank" rel="noopener"><b>עדכון נתוני הערים</b><span>הבנייה האוטומטית של 6 הערים, פעמיים בחודש<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+      <li><a href="https://github.com/avichai1121-rgb/travel-planner/pulls?q=is%3Apr" target="_blank" rel="noopener"><b>היסטוריית שינויים</b><span>כל העדכונים שעלו לאתר<span class="sr-only"> (נפתח בחלון חדש)</span></span></a></li>
+    </ul>
+    <p class="small muted" style="margin:10px 0 0" id="srvState"></p>
   </section>
 </div>
 
@@ -160,7 +188,7 @@ function logout(expired){
   sess=null;localStorage.removeItem(SKEY);show("login");if(expired)$("loginErr").textContent="החיבור פג. התחברו שוב."}
 function show(w){
   $("loginSec").hidden=w!=="login";$("pendingSec").hidden=w!=="pending";$("app").hidden=w!=="app";
-  $("logout").hidden=w==="login";$("who").textContent=w==="login"?"":(sess&&sess.email||"");
+  $("logout").hidden=w==="login";$("anav").hidden=w!=="app";$("who").textContent=w==="login"?"":(sess&&sess.email||"");
   if(w==="login")$("em").focus()}
 
 const ERR={invalid_credentials:"האימייל או הסיסמה לא נכונים.",email_not_confirmed:"החשבון עוד לא אושר. כתבו ל-Claude כדי שיאשר אותו.",user_already_exists:"כבר יש חשבון עם האימייל הזה. נסו להיכנס.",weak_password:"הסיסמה חלשה מדי. בחרו לפחות 8 תווים.",over_email_send_rate_limit:"נשלחו יותר מדי בקשות. נסו שוב בעוד כמה דקות."};
@@ -183,7 +211,8 @@ async function refresh(){
       api("reports?select=*&order=created_at.desc&limit=500"),
       api("place_overrides?select=*&order=updated_at.desc"),
       api("announcements?select=*&order=created_at.desc&limit=20")]);render()}
-  catch(e){say("הטעינה נכשלה: "+e.message)}}
+  catch(e){say("הטעינה נכשלה: "+e.message);$("srvState").textContent="השרת לא ענה. אם זה נמשך, ייתכן שהפרויקט הושהה: היכנסו ל-Supabase ולחצו Restore.";return}
+  $("srvState").textContent="השרת פעיל. עודכן "+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+".";}
 
 function render(){
   const n=k=>reports.filter(r=>r.status==="new"&&(!k||r.kind===k)).length;
